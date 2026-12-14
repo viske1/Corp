@@ -5,6 +5,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { GridBackground } from "@/components/GridBackground";
 import { PageTransition } from "@/components/PageTransition";
+import { ViewProvider } from "@/components/ViewContext";
+import { BottomBar } from "@/components/BottomBar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,7 +41,12 @@ export default function RootLayout({ children }: Props) {
       >
         <GridBackground />
         <ThemeProvider>
-          <PageTransition>{children}</PageTransition>
+          <PageTransition>
+            <ViewProvider>
+              {children}
+              <BottomBar />
+            </ViewProvider>
+          </PageTransition>
         </ThemeProvider>
       </body>
     </html>

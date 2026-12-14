@@ -372,3 +372,28 @@ body {
     animation: none;
   }
 }
+
+/* DropdownInterface items cascade in once the panel is visible — set `--i`
+   on each `.dropdown-item` (0 = first to appear). */
+.dropdown-interface .dropdown-item {
+  opacity: 0;
+  transform: translateY(4px);
+  filter: blur(3px);
+  transition:
+    opacity 220ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dropdown-interface[data-visible="true"] .dropdown-item {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition-delay: calc(var(--i, 0) * 35ms + 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-interface .dropdown-item {
+    transition: none;
+  }
+}

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ActionPill } from "./ActionPill";
 import { useView } from "./ViewContext";
-import { chromeFade, useEntering, usePageTransition } from "./PageTransition";
+import { usePathname } from "next/navigation";
+import { usePageTransition } from "./PageTransition";
 
 const EMAIL = "clementfradet@gmail.com";
 
@@ -30,8 +31,8 @@ const ICON_BTN_WIDTH = 28;
 const GAP = 4;
 
 export function MultitaskBar() {
-  const { leaving } = usePageTransition();
-  const entering = useEntering();
+  const pathname = usePathname();
+  const { navigate } = usePageTransition();
   const { view, setView } = useView();
   const isCV = view === "cv";
   const [mode, setMode] = useState<"idle" | "contact">("idle");
@@ -74,109 +75,108 @@ export function MultitaskBar() {
 
   return (
     <div
-      className="fixed bottom-[94px] left-1/2 -translate-x-1/2 z-40"
-      style={chromeFade(leaving || entering)}
+      className="
+        inline-flex items-center justify-center p-1 rounded-full relative
+        bg-neutrallight-100/90 dark:bg-inputdark-900
+        border-[1px] border-neutrallight-300 dark:border-borderdark-900
+        backdrop-blur-md
+        shadow-[0_8px_24px_-6px_rgba(0,0,0,0.15)]
+        dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]
+        overflow-hidden
+      "
+      style={{
+        height: 36,
+        width: barWidth,
+      }}
     >
+      {/* IDLE layer: 2 ActionPills */}
       <div
-        className="
-          inline-flex items-center justify-center p-1 rounded-full relative
-          bg-neutrallight-100/90 dark:bg-inputdark-900
-          border-[1px] border-neutrallight-300 dark:border-borderdark-900
-          backdrop-blur-md
-          shadow-[0_8px_24px_-6px_rgba(0,0,0,0.15)]
-          dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]
-          overflow-hidden
-        "
+        ref={idleRef}
+        className="absolute top-1/2 left-1/2 flex items-center"
         style={{
-          height: 36,
-          width: barWidth,
+          gap: GAP,
+          transform: `translate(-50%, -50%) scale(${isContact ? 0.85 : 1})`,
+          opacity: isContact ? 0 : 1,
+          filter: isContact ? "blur(4px)" : "blur(0px)",
+          transition: isContact
+            ? `opacity 200ms ${easing}, transform 280ms ${easing}, filter 220ms ${easing}`
+            : `opacity 280ms ${easing} 100ms, transform 280ms ${easing} 100ms, filter 280ms ${easing} 100ms`,
+          pointerEvents: isContact ? "none" : "auto",
         }}
       >
-        {/* IDLE layer: 2 ActionPills */}
-        <div
-          ref={idleRef}
-          className="absolute top-1/2 left-1/2 flex items-center"
-          style={{
-            gap: GAP,
-            transform: `translate(-50%, -50%) scale(${isContact ? 0.85 : 1})`,
-            opacity: isContact ? 0 : 1,
-            filter: isContact ? "blur(4px)" : "blur(0px)",
-            transition: isContact
-              ? `opacity 200ms ${easing}, transform 280ms ${easing}, filter 220ms ${easing}`
-              : `opacity 280ms ${easing} 100ms, transform 280ms ${easing} 100ms, filter 280ms ${easing} 100ms`,
-            pointerEvents: isContact ? "none" : "auto",
+        <ActionPill
+          icon="cv"
+          label="Lire CV"
+          labelWidth={isCV ? 0 : 50}
+          iconNode={isCV ? <ArrowLeftIcon /> : undefined}
+          onClick={() => {
+            if (isCV) setView("normal");
+            else {
+              setView("cv");
+              // The CV lives on the home page: go there with it open.
+              if (pathname !== "/") navigate("/");
+            }
           }}
-        >
-          <ActionPill
-            icon="cv"
-            label="Lire CV"
-            labelWidth={isCV ? 0 : 50}
-            iconNode={isCV ? <ArrowLeftIcon /> : undefined}
-            onClick={() => {
-              if (isCV) setView("normal");
-              else setView("cv");
-            }}
-          />
-          <ActionPill
-            icon="contact"
-            label="Contact"
-            labelWidth={54}
-            onClick={() => setMode("contact")}
-          />
-        </div>
+        />
+        <ActionPill
+          icon="contact"
+          label="Contact"
+          labelWidth={54}
+          onClick={() => setMode("contact")}
+        />
+      </div>
 
-        {/* CONTACT layer: back button + email pill + send button */}
-        <div
-          ref={contactRef}
-          className="absolute top-1/2 left-1/2 flex items-center"
-          style={{
-            gap: GAP,
-            transform: `translate(-50%, -50%) scale(${isContact ? 1 : 0.85})`,
-            opacity: isContact ? 1 : 0,
-            filter: isContact ? "blur(0px)" : "blur(4px)",
-            transition: isContact
-              ? `opacity 280ms ${easing} 100ms, transform 280ms ${easing} 100ms, filter 280ms ${easing} 100ms`
-              : `opacity 200ms ${easing}, transform 280ms ${easing}, filter 220ms ${easing}`,
-            pointerEvents: isContact ? "auto" : "none",
+      {/* CONTACT layer: back button + email pill + send button */}
+      <div
+        ref={contactRef}
+        className="absolute top-1/2 left-1/2 flex items-center"
+        style={{
+          gap: GAP,
+          transform: `translate(-50%, -50%) scale(${isContact ? 1 : 0.85})`,
+          opacity: isContact ? 1 : 0,
+          filter: isContact ? "blur(0px)" : "blur(4px)",
+          transition: isContact
+            ? `opacity 280ms ${easing} 100ms, transform 280ms ${easing} 100ms, filter 280ms ${easing} 100ms`
+            : `opacity 200ms ${easing}, transform 280ms ${easing}, filter 220ms ${easing}`,
+          pointerEvents: isContact ? "auto" : "none",
+        }}
+      >
+        {/* Back button */}
+        <button
+          type="button"
+          onClick={() => setMode("idle")}
+          aria-label="Retour"
+          className="
+            inline-flex items-center justify-center w-7 h-7 rounded-full shrink-0
+            cursor-pointer text-neutrallight-900 dark:text-neutraldark-900
+            hover:bg-neutrallight-200 dark:hover:bg-buttondark-900
+            transition-colors duration-200
+          "
+          style={{ transitionTimingFunction: easing }}
+        >
+          <ArrowLeftIcon />
+        </button>
+
+        {/* Pill Contact morphing */}
+        <ContactMorphPill
+          isContact={isContact}
+          copied={copied}
+          onActivate={() => setMode("contact")}
+          onCopy={handleCopy}
+        />
+
+        {/* Send button */}
+        <ActionIconButton
+          show={isContact}
+          delay={100}
+          ariaLabel="Envoyer un mail"
+          icon="send"
+          variant="primary"
+          onClick={(e) => {
+            e.stopPropagation();
+            window.location.href = `mailto:${EMAIL}`;
           }}
-        >
-          {/* Back button */}
-          <button
-            type="button"
-            onClick={() => setMode("idle")}
-            aria-label="Retour"
-            className="
-              inline-flex items-center justify-center w-7 h-7 rounded-full shrink-0
-              cursor-pointer text-neutrallight-900 dark:text-neutraldark-900
-              hover:bg-neutrallight-200 dark:hover:bg-buttondark-900
-              transition-colors duration-200
-            "
-            style={{ transitionTimingFunction: easing }}
-          >
-            <ArrowLeftIcon />
-          </button>
-
-          {/* Pill Contact morphing */}
-          <ContactMorphPill
-            isContact={isContact}
-            copied={copied}
-            onActivate={() => setMode("contact")}
-            onCopy={handleCopy}
-          />
-
-          {/* Send button */}
-          <ActionIconButton
-            show={isContact}
-            delay={100}
-            ariaLabel="Envoyer un mail"
-            icon="send"
-            variant="primary"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.location.href = `mailto:${EMAIL}`;
-            }}
-          />
-        </div>
+        />
       </div>
     </div>
   );

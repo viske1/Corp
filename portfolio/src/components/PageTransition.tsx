@@ -36,15 +36,6 @@ export function leaveStyle(hidden: boolean): CSSProperties {
   };
 }
 
-// Fixed chrome (header, bottom bar) simply fades out with the leaving view.
-export function chromeFade(leaving: boolean): CSSProperties {
-  return {
-    opacity: leaving ? 0 : 1,
-    transition: `opacity 300ms ${easing}`,
-    pointerEvents: leaving ? "none" : undefined,
-  };
-}
-
 type PageTransitionValue = {
   leaving: boolean;
   // True once a client-side navigation has happened (not on first load):

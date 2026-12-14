@@ -2,33 +2,11 @@ import {
   CVView,
   Header,
   MainContent,
-  MultitaskBar,
   ProgressiveBlur,
   ProjectCard,
-  ViewProvider,
 } from "@/components";
+import { PROJECTS } from "@/lib/projects";
 
-const PROJECTS = [
-  {
-    name: "Nestor",
-    description:
-      "L'assistant juridique voix-first des conducteurs routiers. Une réponse juridique fiable en quelques secondes, depuis un quai ou une cabine, sans lire un texte ni appeler l'exploitation.",
-    slug: "nestor",
-    href: "/projects/nestor",
-  },
-  {
-    name: "biiim Solution",
-    description: "Description à venir.",
-    slug: "biiim",
-    href: "/projects/biiim",
-  },
-  {
-    name: "RapidTrigger",
-    description: "Description à venir.",
-    slug: "rapidtrigger",
-    href: "/projects/rapidtrigger",
-  },
-];
 
 const SECTIONS = [
   {
@@ -59,7 +37,7 @@ const SECTIONS = [
 
 export default function Home() {
   return (
-    <ViewProvider>
+    <>
       <Header />
       <MainContent>
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-[256px] pb-[200px] flex flex-col gap-12">
@@ -144,7 +122,6 @@ export default function Home() {
         }}
       />
 
-      <MultitaskBar />
-    </ViewProvider>
+    </>
   );
 }
