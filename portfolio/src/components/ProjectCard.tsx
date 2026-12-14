@@ -48,13 +48,13 @@ export function ProjectCard({
         alt={`Icône ${name}`}
         width={128}
         height={128}
-        className="shrink-0 w-20 h-20 sm:w-32 sm:h-32"
+        className="shrink-0 w-20 h-20 sm:w-32 sm:h-32 drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
       />
 
       {/* Inner shadow, above the texture. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_4px_60px_0_rgba(0,0,0,0.22)]"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_4px_60px_0_rgba(0,0,0,0.45)]"
       />
 
       {/* Black fade over the bottom half, on top of the content. */}

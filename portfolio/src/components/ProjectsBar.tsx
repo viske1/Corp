@@ -57,7 +57,7 @@ export function ProjectsBar() {
     <div className="relative" onMouseEnter={show} onMouseLeave={scheduleClose}>
       <div
         className="
-          inline-flex items-center p-1 rounded-full
+          inline-flex items-center px-[3px] rounded-full
           bg-neutrallight-100/90 dark:bg-inputdark-900
           border-[1px] border-neutrallight-300 dark:border-borderdark-900
           backdrop-blur-md
@@ -91,7 +91,7 @@ export function ProjectsBar() {
             Projet
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          {/* <img
             src="/CorpIcon/chevron_down.svg"
             alt=""
             className="w-3.5 h-3.5 custom-icon"
@@ -100,7 +100,7 @@ export function ProjectsBar() {
               transform: open ? "rotate(180deg)" : "rotate(0deg)",
               transition: `transform 300ms ${easing}, opacity 200ms ${easing}`,
             }}
-          />
+          /> */}
         </button>
       </div>
 
