@@ -6,6 +6,7 @@ export { ActionPill } from "./ActionPill";
 export { MultitaskBar } from "./MultitaskBar";
 export { ProgressiveBlur } from "./ProgressiveBlur";
 export { GridBackground } from "./GridBackground";
+export { ProjectCard } from "./ProjectCard";
 export {
   PageContent,
   PageTransition,
