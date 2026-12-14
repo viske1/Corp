@@ -46,6 +46,9 @@ export function chromeFade(leaving: boolean): CSSProperties {
 
 type PageTransitionValue = {
   leaving: boolean;
+  // True once a client-side navigation has happened (not on first load):
+  // views mounting after that play their enter animation.
+  arrived: boolean;
   navigate: (href: string) => void;
 };
 
@@ -62,6 +65,12 @@ export function PageTransition({ children }: { children: ReactNode }) {
   // Reset once we've left, so coming back (browser back) doesn't stay hidden.
   if (leavingFrom !== null && leavingFrom !== pathname) setLeavingFrom(null);
   const leaving = leavingFrom === pathname;
+  const [lastPath, setLastPath] = useState(pathname);
+  const [arrived, setArrived] = useState(false);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setArrived(true);
+  }
 
   const navigate = useCallback(
     (href: string) => {
@@ -81,7 +90,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   useRevealOnView(pathname);
 
-  const value = useMemo(() => ({ leaving, navigate }), [leaving, navigate]);
+  const value = useMemo(
+    () => ({ leaving, arrived, navigate }),
+    [leaving, arrived, navigate],
+  );
 
   return (
     <PageTransitionContext.Provider value={value}>
@@ -114,6 +126,22 @@ function useRevealOnView(pathname: string) {
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [pathname]);
+}
+
+// True on the first frames of a view mounted by a client-side navigation, so
+// it can start hidden and transition in (same as MainContent's "cv → normal").
+export function useEntering() {
+  const { arrived } = usePageTransition();
+  const [entering, setEntering] = useState(arrived);
+  useEffect(() => {
+    if (!entering) return;
+    // Two frames so the hidden state is painted before transitioning out.
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setEntering(false));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [entering]);
+  return entering;
 }
 
 export function usePageTransition() {

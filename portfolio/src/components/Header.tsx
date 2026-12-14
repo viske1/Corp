@@ -9,7 +9,7 @@ import { CustomButton } from "./CustomButton";
 import { HoverList } from "./HoverList";
 import { CustomBadge } from "./CustomBadge";
 import { useView } from "./ViewContext";
-import { chromeFade, usePageTransition } from "./PageTransition";
+import { chromeFade, useEntering, usePageTransition } from "./PageTransition";
 
 const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
 
@@ -31,6 +31,7 @@ const CheckIcon = () => (
 export function Header() {
   const { theme, setTheme } = useTheme();
   const { leaving } = usePageTransition();
+  const entering = useEntering();
   const { view } = useView();
   const isCV = view === "cv";
 
@@ -67,7 +68,7 @@ export function Header() {
   return (
     <header
       className="fixed top-0 left-0 right-0 z-50"
-      style={chromeFade(leaving)}
+      style={chromeFade(leaving || entering)}
     >
       <nav className="px-4 sm:px-6 lg:px-8">
         <div

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ActionPill } from "./ActionPill";
 import { useView } from "./ViewContext";
-import { chromeFade, usePageTransition } from "./PageTransition";
+import { chromeFade, useEntering, usePageTransition } from "./PageTransition";
 
 const EMAIL = "clementfradet@gmail.com";
 
@@ -31,6 +31,7 @@ const GAP = 4;
 
 export function MultitaskBar() {
   const { leaving } = usePageTransition();
+  const entering = useEntering();
   const { view, setView } = useView();
   const isCV = view === "cv";
   const [mode, setMode] = useState<"idle" | "contact">("idle");
@@ -74,7 +75,7 @@ export function MultitaskBar() {
   return (
     <div
       className="fixed bottom-[94px] left-1/2 -translate-x-1/2 z-40"
-      style={chromeFade(leaving)}
+      style={chromeFade(leaving || entering)}
     >
       <div
         className="
