@@ -16,8 +16,9 @@ import {
 } from "react";
 
 const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
-// Longest leave transition below: we navigate once the outgoing view is gone.
-const LEAVE_DURATION = 380;
+// Longest leave animation: the Header collapse (width 400ms after a 180ms
+// delay). We navigate once the outgoing view is fully gone.
+const LEAVE_DURATION = 580;
 // Cascade step between `.reveal` elements entering together.
 const REVEAL_STEP = 50;
 
