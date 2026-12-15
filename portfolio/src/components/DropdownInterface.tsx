@@ -23,8 +23,8 @@ interface DropdownInterfaceProps {
   className?: string;
 }
 
-/** Durée des transitions, à garder en phase avec duration-200 ci-dessous. */
-const DURATION = 200;
+/** Durée de la fermeture, à garder en phase avec dropdownWipeOut (globals.css). */
+const DURATION = 220;
 
 /*
  * Un seul menu ouvert à la fois : celui qui s'ouvre demande aux autres de se
@@ -152,19 +152,19 @@ export function DropdownInterface({
         ref={panelRef}
         role="menu"
         data-visible={visible}
+        // opening : monté, pas encore visible (masqué, sans animation) ;
+        // open : balayage d'apparition ; closing : balayage inverse.
+        data-state={visible ? "open" : open ? "opening" : "closing"}
+        data-placement={placement}
         className={`dropdown-interface ${className} ${
           isTop ? "origin-bottom" : "origin-top"
         } rounded-[32px] p-3 gap-2 flex flex-col
+          transition-[opacity,transform,filter] duration-[120ms,200ms,200ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none
+          ${visible ? "opacity-100 scale-100 blur-none" : "opacity-0 scale-95 blur-[6px]"}
           backdrop-blur-[10px] backdrop-saturate-150
           border-[1px] border-neutrallight-300 dark:border-borderdark-900
           bg-neutrallight-100/90 dark:bg-inputdark-900/95
-          shadow-[0_8px_24px_-6px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]
-          transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none
-          ${
-            visible
-              ? "scale-100 opacity-100 translate-y-0 blur-none"
-              : `scale-95 opacity-0 blur-[4px] ${isTop ? "translate-y-1" : "-translate-y-1"}`
-          }`}
+          shadow-[0_8px_24px_-6px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]`}
       >
         {children}
       </div>
