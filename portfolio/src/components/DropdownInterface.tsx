@@ -159,7 +159,7 @@ export function DropdownInterface({
         className={`dropdown-interface ${className} ${
           isTop ? "origin-bottom" : "origin-top"
         } rounded-[32px] p-3 gap-2 flex flex-col
-          transition-[opacity,transform,filter] duration-[120ms,200ms,200ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none
+          transition-[opacity,scale,filter] duration-[120ms,200ms,200ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none
           ${visible ? "opacity-100 scale-100 blur-none" : "opacity-0 scale-95 blur-[6px]"}
           backdrop-blur-[10px] backdrop-saturate-150
           border-[1px] border-neutrallight-300 dark:border-borderdark-900

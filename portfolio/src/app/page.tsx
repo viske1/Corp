@@ -7,7 +7,6 @@ import {
 } from "@/components";
 import { PROJECTS } from "@/lib/projects";
 
-
 const SECTIONS = [
   {
     title: "4 ans de design et de code, tant appris, tant à apprendre",
@@ -94,10 +93,6 @@ export default function Home() {
               </section>
             );
           })}
-
-          <footer className="font-sans font-medium text-[12px] tracking-[-0.2px] text-neutrallight-700 dark:text-neutraldark-600">
-            Site designé et développé par moi — Next.js, Tailwind.
-          </footer>
         </div>
       </MainContent>
       <CVView />
@@ -121,7 +116,6 @@ export default function Home() {
             "linear-gradient(to top, var(--background) 0%, var(--background) 30%, transparent 100%)",
         }}
       />
-
     </>
   );
 }
