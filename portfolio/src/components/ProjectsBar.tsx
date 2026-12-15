@@ -114,9 +114,9 @@ export function ProjectsBar() {
         onClose={close}
         placement="top"
         align="center"
-        className="w-72"
+        className="w-[412px]"
       >
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-2">
           {PROJECTS.map((p, i) => {
             const active = pathname === p.href;
             return (
@@ -138,8 +138,8 @@ export function ProjectsBar() {
                     navigate(p.href);
                   }}
                   className="
-                    group relative isolate flex w-full items-center gap-3 p-2.5 pr-9
-                    rounded-[12px] overflow-hidden text-left cursor-pointer outline-none
+                    group relative isolate flex w-full items-center gap-4 p-4
+                    rounded-[24px] overflow-hidden text-left cursor-pointer outline-none
                   "
                 >
                   {/* Hover card: same layers as the ProjectCard on the main
@@ -163,30 +163,36 @@ export function ProjectsBar() {
                     <Image
                       src={p.glassIcon}
                       alt=""
-                      width={40}
-                      height={40}
+                      width={48}
+                      height={48}
+                      // Served as-is: the optimizer's cache keeps showing an
+                      // old export after a PNG is replaced under the same name.
+                      unoptimized
                       className="absolute inset-0 w-full h-full transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0"
                     />
                     <Image
                       src={p.glassBgIcon}
                       alt=""
-                      width={40}
-                      height={40}
+                      width={48}
+                      height={48}
+                      // Served as-is: the optimizer's cache keeps showing an
+                      // old export after a PNG is replaced under the same name.
+                      unoptimized
                       className={`${hoverReveal} absolute inset-0 w-full h-full drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]`}
                     />
                   </span>
 
-                  <span className="flex flex-col min-w-0">
-                    <span className="text-[14px] leading-[1.2] font-semibold tracking-[-0.2px] text-neutrallight-900 dark:text-neutraldark-900 group-hover:text-white group-focus-visible:text-white transition-colors duration-300">
+                  <span className="flex flex-col min-w-0 gap-0.5">
+                    <span className="text-[16px] leading-[1.2] font-semibold tracking-[-0.5px] text-neutrallight-900 dark:text-neutraldark-900 group-hover:text-white group-focus-visible:text-white transition-colors duration-300">
                       {p.name}
                     </span>
-                    <span className="truncate text-[12px] leading-[1.35] font-medium tracking-[-0.1px] text-neutrallight-900/55 dark:text-neutraldark-900/55 group-hover:text-white/60 group-focus-visible:text-white/60 transition-colors duration-300">
+                    <span className="truncate text-[13px] leading-[1.35] font-medium tracking-[-0.2px] text-neutrallight-900/55 dark:text-neutraldark-900/55 group-hover:text-white/60 group-focus-visible:text-white/60 transition-colors duration-300">
                       {p.tagline}
                     </span>
                   </span>
                 </button>
                 {active && (
-                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-neutrallight-900 dark:text-neutraldark-900 [.dropdown-item:hover_&]:text-white">
+                  <span className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-neutrallight-900 dark:text-neutraldark-900 [.dropdown-item:hover_&]:text-white">
                     <CheckIcon />
                   </span>
                 )}

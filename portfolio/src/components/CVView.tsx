@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useView } from "./ViewContext";
+import { useEntering } from "./PageTransition";
 import { SpinnerLoader } from "./SpinnerLoader";
 import { CodeBlock } from "./CodeBlock";
 import { ThemeSwitcher } from "./ThemeSwitcher";
@@ -150,7 +151,10 @@ let cachedResolvedIcons: ItemIcon[] | null = null;
 
 export function CVView() {
   const { view } = useView();
-  const isOpen = view === "cv";
+  // Arriving from a project with the CV requested: start closed for the
+  // first frames so the opening plays, as it does from the main view.
+  const entering = useEntering();
+  const isOpen = view === "cv" && !entering;
 
   const [icons, setIcons] = useState<ItemIcon[]>(
     () => cachedResolvedIcons ?? EXPERIENCES.map(() => "spinner"),

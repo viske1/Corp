@@ -21,7 +21,7 @@ export const PROJECTS: Project[] = [
     href: "/projects/nestor",
     tagline: "L'assistant juridique voix-first.",
     glassIcon: "/img/img_icon_nestor_glass.png",
-    glassBgIcon: "/img/img_icon_biiim_solution_glass_bg.png",
+    glassBgIcon: "/img/img_icon_nestor_glass_bg.png",
   },
   {
     name: "biiim Solution",
@@ -31,7 +31,7 @@ export const PROJECTS: Project[] = [
     href: "/projects/biiim",
     tagline: "Le TMS augmenté par l'IA.",
     glassIcon: "/img/img_icon_biiim_solution_glass.png",
-    glassBgIcon: "/img/img_icon_nestor_glass_bg.png",
+    glassBgIcon: "/img/img_icon_biiim_solution_glass_bg.png",
   },
   {
     name: "RapidTrigger",

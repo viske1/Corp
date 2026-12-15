@@ -154,7 +154,7 @@ export function DropdownInterface({
         data-visible={visible}
         className={`dropdown-interface ${className} ${
           isTop ? "origin-bottom" : "origin-top"
-        } rounded-[16px] p-1.5
+        } rounded-[32px] p-3 gap-2 flex flex-col
           backdrop-blur-[10px] backdrop-saturate-150
           border-[1px] border-neutrallight-300 dark:border-borderdark-900
           bg-neutrallight-100/90 dark:bg-inputdark-900/95
