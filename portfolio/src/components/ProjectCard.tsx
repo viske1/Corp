@@ -13,8 +13,12 @@ const easing = "ease-[cubic-bezier(0.4,0,0.2,1)]";
 
 // Hover: the text rises 12px while the actions, tucked right under it,
 // drop 12px — fading and unblurring one after the other (the second 100ms
-// later), with no delay on the way out so they leave together.
-const textRise = `transition-transform duration-500 ${easing} group-hover:-translate-y-3 group-focus-within:-translate-y-3`;
+// later), with no delay on the way out so they leave together. On top of
+// that, the whole group shifts up 20px — half of what it gains below the
+// text (24px gap + 40px buttons, minus the text's own 12px rise) — so it
+// stays centred in the card.
+const textRise = `transition-transform duration-500 ${easing} group-hover:-translate-y-8 group-focus-within:-translate-y-8`;
+const actionsShift = `transition-transform duration-500 ${easing} group-hover:-translate-y-5 group-focus-within:-translate-y-5`;
 
 const actionReveal = `
   opacity-0 translate-y-0 blur-[4px]
@@ -116,7 +120,9 @@ export function ProjectCard({
           </p>
         </div>
 
-        <div className="absolute left-0 top-full z-40 flex items-center gap-2">
+        <div
+          className={`absolute left-0 top-full z-40 flex items-center gap-2 ${actionsShift}`}
+        >
           <button
             type="button"
             className={`${actionReveal} inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white text-black text-[13px] font-semibold tracking-[-0.2px] cursor-pointer whitespace-nowrap`}
