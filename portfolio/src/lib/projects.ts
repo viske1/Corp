@@ -25,19 +25,21 @@ export const PROJECTS: Project[] = [
   },
   {
     name: "biiim Solution",
-    description: "Description à venir.",
+    description:
+      "Le TMS des transporteurs routiers, augmenté par l'IA. Commandes, tournées en temps réel et copilotes IA réunis dans une seule application d'exploitation.",
     slug: "biiim",
     href: "/projects/biiim",
-    tagline: "Accroche à venir.",
+    tagline: "Le TMS augmenté par l'IA.",
     glassIcon: "/img/img_icon_biiim_solution_glass.png",
     glassBgIcon: "/img/img_icon_nestor_glass_bg.png",
   },
   {
     name: "RapidTrigger",
-    description: "Description à venir.",
+    description:
+      "Tous les raccourcis du Mac au même endroit. Voir, créer et auditer chaque combinaison sans fouiller les réglages de chaque application.",
     slug: "rapidtrigger",
     href: "/projects/rapidtrigger",
-    tagline: "Accroche à venir.",
+    tagline: "Les raccourcis du Mac, réunis.",
     glassIcon: "/img/img_icon_rapidTrigger_glass.png",
     glassBgIcon: "/img/img_icon_rapidTrigger_glass_bg.png",
   },
