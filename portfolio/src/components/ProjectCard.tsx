@@ -9,7 +9,8 @@ type ProjectCardProps = {
   href?: string;
 };
 
-const easing = "ease-[cubic-bezier(0.4,0,0.2,1)]";
+// Same curve as the DropdownInterface mask wipe (--wipe-easing).
+const easing = "ease-[cubic-bezier(0.28,0.49,0.02,1.01)]";
 
 // Hover: the text rises 12px while the actions, tucked right under it,
 // drop 12px — fading and unblurring one after the other (the second 100ms
@@ -26,34 +27,6 @@ const actionReveal = `
   group-focus-within:opacity-100 group-focus-within:translate-y-3 group-focus-within:blur-none
   transition-[opacity,translate,filter] duration-500 ${easing}
 `;
-
-const PlayIcon = () => (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden
-  >
-    <path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
-  </svg>
-);
-
-const ArrowIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden
-  >
-    <path d="M7 17 17 7M8 7h9v9" />
-  </svg>
-);
 
 // Full-width horizontal project card: title + description on the left, app
 // icon on the right. Background = radial gradient + app texture at 25%, with
@@ -125,10 +98,15 @@ export function ProjectCard({
         >
           <button
             type="button"
-            className={`${actionReveal} inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white text-black text-[13px] font-semibold tracking-[-0.2px] cursor-pointer whitespace-nowrap`}
+            aria-label={`Lecture — ${name}`}
+            className={`${actionReveal} inline-flex items-center justify-center w-10 h-10 rounded-full bg-white cursor-pointer`}
           >
-            <PlayIcon />
-            Lecture
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/CorpIcon/lecture.svg"
+              alt=""
+              className="w-5 h-5 [filter:brightness(0)]"
+            />
           </button>
           {href && (
             <TransitionLink
@@ -136,7 +114,12 @@ export function ProjectCard({
               className={`${actionReveal} group-hover:delay-100 group-focus-within:delay-100 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-white text-[13px] font-semibold tracking-[-0.2px] whitespace-nowrap`}
             >
               Voir le projet
-              <ArrowIcon />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/CorpIcon/arrow_upward_alt.svg"
+                alt=""
+                className="w-4 h-4 [filter:brightness(0)_invert(1)]"
+              />
             </TransitionLink>
           )}
         </div>
