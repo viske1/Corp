@@ -138,8 +138,11 @@ export function ProjectsBar() {
                     navigate(p.href);
                   }}
                   className="
-                    group relative isolate flex w-full items-center gap-4 p-4
+                    project-item group relative isolate flex w-full items-center gap-4 p-4
                     rounded-[24px] overflow-hidden text-left cursor-pointer outline-none
+                    transition-shadow duration-300
+                    hover:shadow-[0_6px_12px_-4px_rgba(0,0,0,0.6)]
+                    focus-visible:shadow-[0_6px_12px_-4px_rgba(0,0,0,0.6)]
                   "
                 >
                   {/* Hover card: same layers as the ProjectCard on the main
@@ -156,7 +159,7 @@ export function ProjectsBar() {
                       sizes="320px"
                       className="object-cover opacity-25"
                     />
-                    <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_2px_24px_0_rgba(0,0,0,0.45)]" />
+                    <span className="absolute inset-0 rounded-[inherit] shadow-[inset_12px_12px_64px_rgba(0,0,0,1)]" />
                   </span>
 
                   <span className="relative shrink-0 w-10 h-10">
@@ -168,7 +171,7 @@ export function ProjectsBar() {
                       // Served as-is: the optimizer's cache keeps showing an
                       // old export after a PNG is replaced under the same name.
                       unoptimized
-                      className="absolute inset-0 w-full h-full transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0"
+                      className="absolute inset-0 w-full h-full"
                     />
                     <Image
                       src={p.glassBgIcon}
@@ -178,7 +181,7 @@ export function ProjectsBar() {
                       // Served as-is: the optimizer's cache keeps showing an
                       // old export after a PNG is replaced under the same name.
                       unoptimized
-                      className={`${hoverReveal} absolute inset-0 w-full h-full drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]`}
+                      className="glass-reveal absolute inset-0 w-full h-full drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
                     />
                   </span>
 

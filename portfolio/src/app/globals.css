@@ -397,3 +397,32 @@ body {
     transition: none;
   }
 }
+
+/* Project switcher: the coloured icon is wiped in from top to bottom, along
+   a slightly slanted soft edge, without moving. The mask is taller than the
+   icon; sliding it up brings its opaque half over the icon. */
+.project-item .glass-reveal {
+  -webkit-mask-image: linear-gradient(172deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(172deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  transition:
+    -webkit-mask-position 650ms cubic-bezier(0.4, 0, 0.2, 1),
+    mask-position 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.project-item:hover .glass-reveal,
+.project-item:focus-visible .glass-reveal {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-item .glass-reveal {
+    transition: none;
+  }
+}
