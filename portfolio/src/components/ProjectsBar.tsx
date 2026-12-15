@@ -1,9 +1,9 @@
 "use client";
 
 import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { PROJECTS } from "@/lib/projects";
-import { CustomButton } from "./CustomButton";
 import { DropdownInterface } from "./DropdownInterface";
 import { usePageTransition } from "./PageTransition";
 import { useView } from "./ViewContext";
@@ -12,6 +12,11 @@ const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
 // Grace period before closing, so moving from the tab to the menu (or
 // brushing past the edge) doesn't flicker it shut.
 const CLOSE_DELAY = 140;
+const CARD_GRADIENT =
+  "radial-gradient(circle at center, #141414 0%, #000000 100%)";
+// Hidden at rest, faded in when the menu item is hovered or focused.
+const hoverReveal =
+  "opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100";
 
 const CheckIcon = () => (
   <svg
@@ -109,7 +114,7 @@ export function ProjectsBar() {
         onClose={close}
         placement="top"
         align="center"
-        className="w-56"
+        className="w-72"
       >
         <div className="flex flex-col">
           {PROJECTS.map((p, i) => {
@@ -121,22 +126,9 @@ export function ProjectsBar() {
                 // Cascade from the item closest to the tab (the bottom one).
                 style={{ "--i": PROJECTS.length - 1 - i } as CSSProperties}
               >
-                <CustomButton
-                  text={p.name}
-                  buttonType="light"
-                  colorScheme="neutral"
-                  justify="start"
-                  textAlign="left"
-                  heightButton="h-[36px]"
-                  fontWeight="medium-bold"
-                  leftIconNode={
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={`/img/img_icon_${p.slug}.png`}
-                      alt=""
-                      className="w-5 h-5 rounded-[6px]"
-                    />
-                  }
+                <button
+                  type="button"
+                  role="menuitem"
                   onClick={() => {
                     close();
                     if (active) return;
@@ -145,9 +137,56 @@ export function ProjectsBar() {
                     setView("normal");
                     navigate(p.href);
                   }}
-                />
+                  className="
+                    group relative isolate flex w-full items-center gap-3 p-2.5 pr-9
+                    rounded-[12px] overflow-hidden text-left cursor-pointer outline-none
+                  "
+                >
+                  {/* Hover card: same layers as the ProjectCard on the main
+                      view (radial gradient, app texture, inner shadow). */}
+                  <span
+                    aria-hidden
+                    className={`${hoverReveal} absolute inset-0 -z-10`}
+                    style={{ background: CARD_GRADIENT }}
+                  >
+                    <Image
+                      src={`/img/bg_app_${p.slug}.jpg`}
+                      alt=""
+                      fill
+                      sizes="320px"
+                      className="object-cover opacity-25"
+                    />
+                    <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_2px_24px_0_rgba(0,0,0,0.45)]" />
+                  </span>
+
+                  <span className="relative shrink-0 w-10 h-10">
+                    <Image
+                      src={p.glassIcon}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="absolute inset-0 w-full h-full transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0"
+                    />
+                    <Image
+                      src={p.glassBgIcon}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className={`${hoverReveal} absolute inset-0 w-full h-full drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]`}
+                    />
+                  </span>
+
+                  <span className="flex flex-col min-w-0">
+                    <span className="text-[14px] leading-[1.2] font-semibold tracking-[-0.2px] text-neutrallight-900 dark:text-neutraldark-900 group-hover:text-white group-focus-visible:text-white transition-colors duration-300">
+                      {p.name}
+                    </span>
+                    <span className="truncate text-[12px] leading-[1.35] font-medium tracking-[-0.1px] text-neutrallight-900/55 dark:text-neutraldark-900/55 group-hover:text-white/60 group-focus-visible:text-white/60 transition-colors duration-300">
+                      {p.tagline}
+                    </span>
+                  </span>
+                </button>
                 {active && (
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutrallight-900 dark:text-neutraldark-900">
+                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-neutrallight-900 dark:text-neutraldark-900 [.dropdown-item:hover_&]:text-white">
                     <CheckIcon />
                   </span>
                 )}
