@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import {
+  CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -28,8 +29,12 @@ const EASING = "cubic-bezier(0.28, 0.49, 0.02, 1.01)";
 
 // Reading mode: after hovering this long, the card grows and shows the
 // project's written content; the text then starts scrolling on its own
-// after the same delay, slowly, until the reader scrolls it themselves.
-const READ_DELAY = 5000;
+// after a few seconds of reading, slowly, until the reader scrolls it
+// themselves. Switching layouts, the outgoing one shrinks, fades and blurs
+// out as a whole; the incoming one's elements drop in one after the other
+// (globals.css, `.card-layer`).
+const READ_DELAY = 3500;
+const LEAVE_GRACE = 1000;
 const AUTOSCROLL_DELAY = 5000;
 const AUTOSCROLL_SPEED = 18; // px per second
 const READING_HEIGHT = 440;
@@ -37,11 +42,11 @@ const READING_HEIGHT = 440;
 // Hover: the text rises 12px while the actions, tucked right under it,
 // drop 12px — fading and unblurring one after the other (the second 100ms
 // later), with no delay on the way out so they leave together. On top of
-// that, the whole group shifts up 20px — half of what it gains below the
-// text (24px gap + 40px buttons, minus the text's own 12px rise) — so it
+// that, the whole group shifts up 16px — half of what it gains below the
+// text (24px gap + 32px buttons, minus the text's own 12px rise) — so it
 // stays centred in the card.
-const textRise = `transition-transform duration-500 ${easing} group-hover:-translate-y-8 group-focus-within:-translate-y-8`;
-const actionsShift = `transition-transform duration-500 ${easing} group-hover:-translate-y-5 group-focus-within:-translate-y-5`;
+const textRise = `transition-transform duration-500 ${easing} group-hover:-translate-y-7 group-focus-within:-translate-y-7`;
+const actionsShift = `transition-transform duration-500 ${easing} group-hover:-translate-y-4 group-focus-within:-translate-y-4`;
 
 const actionReveal = `
   opacity-0 translate-y-0 blur-[4px]
@@ -139,23 +144,35 @@ export function ProjectCard({
     return () => ro.disconnect();
   }, []);
 
-  const clearReadTimer = () => {
+  // Leaving the card while reading only closes the reading view after a
+  // grace period: a pointer that slips out and comes back within it keeps
+  // the view as it is.
+  const leaveTimer = useRef<number | null>(null);
+
+  const clearTimers = () => {
     if (readTimer.current !== null) window.clearTimeout(readTimer.current);
+    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
     readTimer.current = null;
+    leaveTimer.current = null;
   };
 
   const handleEnter = () => {
     if (!canRead) return;
-    clearReadTimer();
+    clearTimers();
+    if (reading) return;
     readTimer.current = window.setTimeout(() => setReading(true), READ_DELAY);
   };
 
   const handleLeave = () => {
-    clearReadTimer();
-    setReading(false);
+    clearTimers();
+    if (!reading) return;
+    leaveTimer.current = window.setTimeout(
+      () => setReading(false),
+      LEAVE_GRACE,
+    );
   };
 
-  useEffect(() => clearReadTimer, []);
+  useEffect(() => clearTimers, []);
 
   // Auto-scroll of the reading column, stopped for good by any manual input.
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -200,6 +217,17 @@ export function ProjectCard({
       cancelAnimationFrame(frame);
     };
   }, [reading]);
+
+  // Cascade order of the incoming elements (`--i`).
+  const order = (i: number) => ({ "--i": i }) as CSSProperties;
+  // Outgoing layout: shrinks, fades and blurs out as one. The incoming one
+  // is shown at once (its elements cascade in), hence no transition then.
+  // No scale/filter while shown: they'd create a stacking context and trap
+  // the hover actions under the card link.
+  const layer = (active: boolean) =>
+    active
+      ? "opacity-100 duration-0"
+      : `opacity-0 scale-[0.96] blur-[6px] pointer-events-none duration-300 ${easing}`;
 
   return (
     <div
@@ -261,9 +289,10 @@ export function ProjectCard({
       <div
         ref={baseRef}
         aria-hidden={reading}
-        className={`flex items-center justify-between gap-20 sm:gap-20 p-8 sm:p-12 lg:px-20 transition-[opacity,filter] duration-300 ${
-          reading ? "opacity-0 blur-[6px] pointer-events-none" : "opacity-100"
-        }`}
+        data-active={!reading}
+        className={`card-layer flex items-center justify-between gap-20 sm:gap-20 p-8 sm:p-12 lg:px-20 transition-[opacity,scale,filter] ${layer(
+          !reading,
+        )}`}
       >
         {/* Text and actions are siblings rather than nested, so the actions
             can sit above the card link. This wrapper creates no stacking
@@ -272,34 +301,48 @@ export function ProjectCard({
           <div
             className={`relative flex flex-col gap-2 pointer-events-none ${textRise}`}
           >
-            <h3 className="text-white text-[32px] leading-[1.1] font-semibold tracking-[-1px]">
+            <h3
+              className="card-item text-white text-[32px] leading-[1.1] font-semibold tracking-[-1px]"
+              style={order(0)}
+            >
               {name}
             </h3>
-            <p className="text-white/60 text-[14px] leading-[1.45] font-medium tracking-[-0.3px]">
+            <p
+              className="card-item text-white/60 text-[14px] leading-[1.45] font-medium tracking-[-0.3px]"
+              style={order(1)}
+            >
               {description}
             </p>
           </div>
 
+          {/* The cascade wrapper sits inside the shifted one: both move
+              with `translate`, so they can't share an element. */}
           <div
-            className={`absolute left-0 top-full z-40 flex items-center gap-2 ${actionsShift}`}
+            className={`absolute left-0 top-full z-40 ${actionsShift}`}
           >
-            <LectureButton name={name} className={actionReveal} />
-            {href && (
-              <DiscoverLink
-                href={href}
-                className={`${actionReveal} group-hover:delay-100 group-focus-within:delay-100`}
-              />
-            )}
+            <div className="card-item flex items-center gap-2" style={order(2)}>
+              <LectureButton name={name} className={actionReveal} />
+              {href && (
+                <DiscoverLink
+                  href={href}
+                  className={`${actionReveal} group-hover:delay-100 group-focus-within:delay-100`}
+                />
+              )}
+            </div>
           </div>
         </div>
 
-        <Image
-          src={`/img/img_icon_${slug}.png`}
-          alt={`Icône ${name}`}
-          width={128}
-          height={128}
-          className="relative pointer-events-none shrink-0 w-20 h-20 sm:w-32 sm:h-32 drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
-        />
+        {/* Wrapped so the animated blur doesn't replace the icon's
+            drop-shadow filter. */}
+        <div className="card-item relative shrink-0" style={order(3)}>
+          <Image
+            src={`/img/img_icon_${slug}.png`}
+            alt={`Icône ${name}`}
+            width={128}
+            height={128}
+            className="pointer-events-none w-20 h-20 sm:w-32 sm:h-32 drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+          />
+        </div>
       </div>
 
       {/* Reading mode: identity and actions on the left third, the project's
@@ -307,31 +350,38 @@ export function ProjectCard({
       {canRead && (
         <div
           aria-hidden={!reading}
-          className={`absolute inset-0 z-20 grid grid-cols-[1fr_2fr] gap-12 px-12 transition-[opacity,filter] duration-500 ${
-            reading
-              ? "opacity-100 blur-none delay-200"
-              : "opacity-0 blur-[6px] pointer-events-none"
-          }`}
+          data-active={reading}
+          className={`card-layer absolute inset-0 z-20 grid grid-cols-[1fr_2fr] gap-12 px-12 transition-[opacity,scale,filter] ${layer(
+            reading,
+          )}`}
         >
           <div className="flex flex-col justify-center gap-6 min-w-0">
-            <Image
-              src={`/img/img_icon_${slug}.png`}
-              alt=""
-              width={88}
-              height={88}
-              className="w-[88px] h-[88px] drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
-            />
+            <div className="card-item" style={order(0)}>
+              <Image
+                src={`/img/img_icon_${slug}.png`}
+                alt=""
+                width={88}
+                height={88}
+                className="w-[88px] h-[88px] drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+              />
+            </div>
             <div className="flex flex-col gap-2">
-              <h3 className="text-white text-[32px] leading-[1.1] font-semibold tracking-[-1px]">
+              <h3
+                className="card-item text-white text-[32px] leading-[1.1] font-semibold tracking-[-1px]"
+                style={order(1)}
+              >
                 {name}
               </h3>
               {(tagline ?? description) && (
-                <p className="text-white/60 text-[14px] leading-[1.45] font-medium tracking-[-0.3px]">
+                <p
+                  className="card-item text-white/60 text-[14px] leading-[1.45] font-medium tracking-[-0.3px]"
+                  style={order(2)}
+                >
                   {tagline ?? description}
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="card-item flex items-center gap-2" style={order(3)}>
               <LectureButton name={name} />
               {href && <DiscoverLink href={href} />}
             </div>
@@ -347,8 +397,12 @@ export function ProjectCard({
             className="h-full overflow-y-auto overscroll-y-contain py-12 pr-4 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_bottom,transparent,#000_48px,#000_calc(100%-64px),transparent)]"
           >
             <div className="flex flex-col gap-10">
-              {sections.map((s) => (
-                <section key={s.id} className="flex flex-col gap-4">
+              {sections.map((s, i) => (
+                <section
+                  key={s.id}
+                  className="card-item flex flex-col gap-4"
+                  style={order(4 + i)}
+                >
                   <h4 className="text-white text-[20px] font-medium tracking-[-0.5px]">
                     {s.title}
                   </h4>
