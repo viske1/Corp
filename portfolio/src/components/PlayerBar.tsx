@@ -11,15 +11,15 @@ import {
 import { BarsIcon, PauseIcon, PlayIcon, SkipIcon } from "./PlayerIcons";
 
 const EASING = "cubic-bezier(0.28, 0.49, 0.02, 1.01)";
-const WIDTH = 300;
+const WIDTH = 280;
 
 // White glow lifting the left-hand icons off the background image.
-const glow = "drop-shadow-[0_0_6px_rgba(255,255,255,0.55)]";
+const glow = "drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]";
 
-// Read-aloud player, in the bottom bar next to the navigation. Shown while a
-// project is being read (playing or paused): status / play-pause on the
-// left, the project and the part being read in the middle, previous / next
-// project on the right.
+// Read-aloud player, under the bottom navigation. Shown while a project is
+// being read (playing or paused): status / play-pause on the left, the
+// project and the part being read in the middle, previous / next project on
+// the right. It rises and unblurs in when reading starts.
 export function PlayerBar() {
   const { slug, status, label } = useSpeechPlayer();
   const visible = slug !== null && status !== "idle";
@@ -40,21 +40,20 @@ export function PlayerBar() {
   return (
     <div
       aria-hidden={!visible}
-      className="overflow-hidden rounded-full"
       style={{
-        width: visible ? WIDTH : 0,
-        marginLeft: visible ? 0 : -8, // cancels the bar's gap while folded
         opacity: visible ? 1 : 0,
+        translate: visible ? "0 0" : "0 8px",
+        scale: visible ? "1" : "0.96",
         filter: visible ? "blur(0)" : "blur(6px)",
         pointerEvents: visible ? "auto" : "none",
-        transition: `width 500ms ${EASING}, margin 500ms ${EASING}, opacity 300ms ${EASING}, filter 300ms ${EASING}`,
+        transition: `opacity 400ms ${EASING}, translate 500ms ${EASING}, scale 500ms ${EASING}, filter 400ms ${EASING}`,
       }}
     >
       {project && (
         <div
           className="
-            relative isolate flex items-center gap-2.5 h-9 pl-[3px] pr-[3px]
-            rounded-full overflow-hidden bg-[#0a0a0a]
+            relative isolate flex items-center gap-2.5 h-11 pl-[8px] pr-[12px]
+            rounded-full overflow-hidden bg-inputdark-900
             border-[1px] border-white/10
             shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]
           "
@@ -67,14 +66,14 @@ export function PlayerBar() {
             alt=""
             fill
             sizes={`${WIDTH}px`}
-            className="-z-10 object-cover opacity-25"
+            className="-z-10 object-cover opacity-10"
           />
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10"
             style={{
               background:
-                "linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 30%, rgba(0,0,0,0) 70%)",
+                "linear-gradient(to right, rgba(30,31,35,1) 0%, rgba(30,31,35,0) 100%)",
             }}
           />
 
@@ -130,7 +129,7 @@ export function PlayerBar() {
             <span className="text-white text-[13px] leading-[14px] font-semibold tracking-[-0.2px] truncate">
               {project.name}
             </span>
-            <span className="text-white/60 text-[10px] leading-[13px] font-medium tracking-[-0.1px] truncate">
+            <span className="text-white/60 text-[11px] leading-[13px] font-medium tracking-[-0.1px] truncate">
               {status === "error"
                 ? "Lecture interrompue"
                 : shown?.label || "Préparation…"}
@@ -142,7 +141,7 @@ export function PlayerBar() {
               type="button"
               onClick={() => skipProject(-1)}
               aria-label="Projet précédent"
-              className="grid place-items-center w-7 h-7 rounded-full text-white/45 hover:text-white transition-colors duration-200 cursor-pointer"
+              className="grid place-items-center w-6 h-7 rounded-full text-white/55 hover:text-white transition-colors duration-200 cursor-pointer"
             >
               <SkipIcon direction="previous" className="w-4 h-4" />
             </button>
@@ -150,7 +149,7 @@ export function PlayerBar() {
               type="button"
               onClick={() => skipProject(1)}
               aria-label="Projet suivant"
-              className="grid place-items-center w-7 h-7 rounded-full text-white/45 hover:text-white transition-colors duration-200 cursor-pointer"
+              className="grid place-items-center w-6 h-7 rounded-full text-white/55 hover:text-white transition-colors duration-200 cursor-pointer"
             >
               <SkipIcon direction="next" className="w-4 h-4" />
             </button>
