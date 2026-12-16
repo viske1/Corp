@@ -127,7 +127,7 @@ export function PlayerBar() {
             unoptimized
             className="shrink-0 w-6 h-6"
             style={{
-              filter: `drop-shadow(0 2px 8px rgb(${project.color} / 0.7))`,
+              filter: `drop-shadow(0 1px 6px rgb(${project.color} / 0.5))`,
             }}
           />
 
