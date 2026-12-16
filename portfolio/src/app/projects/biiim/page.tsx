@@ -128,7 +128,7 @@ function Gallery({ shots, name }: { shots: Shot[]; name: string }) {
 
 export default function BiiimProject() {
   return (
-    <PageContent className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-[120px] pb-[200px] flex flex-col gap-16">
+    <PageContent className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-[120px] pb-[320px] flex flex-col gap-16">
       <TransitionLink
         href="/"
         className="reveal font-sans font-medium text-[13px] tracking-[-0.2px] text-neutrallight-700 dark:text-neutraldark-600 hover:text-neutrallight-900 dark:hover:text-neutraldark-900 transition-colors w-fit"

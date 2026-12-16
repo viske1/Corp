@@ -14,6 +14,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { playSound } from "@/lib/sound";
 
 const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
 // Longest leave animation: the Header collapse (width 400ms after a 180ms
@@ -81,6 +82,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
   );
 
   useRevealOnView(pathname);
+
+  // Arriving on a project page, by navigation (not on first load).
+  useEffect(() => {
+    if (arrived && pathname.startsWith("/projects/")) {
+      playSound("project_entrance");
+    }
+  }, [arrived, pathname]);
 
   const value = useMemo(
     () => ({ leaving, arrived, navigate }),

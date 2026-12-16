@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
+import { playSound } from "@/lib/sound";
 import {
   SpeechStatus,
   useProjectSpeech,
@@ -214,6 +215,7 @@ export function ProjectCard({
 
   const handleEnter = () => {
     hovered.current = true;
+    playSound("hover_card_project");
     if (!canRead) return;
     clearTimers();
     if (reading) return;

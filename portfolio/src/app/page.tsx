@@ -39,7 +39,7 @@ export default function Home() {
     <>
       <Header />
       <MainContent>
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-[256px] pb-[200px] flex flex-col gap-12">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-[256px] pb-[320px] flex flex-col gap-12">
           <header className="flex flex-col">
             <p className="font-sans font-medium text-[14px] leading-[18.9px] tracking-[-0.3px] text-neutrallight-700 dark:text-neutraldark-600 mb-4">
               Clément Fradet — Product Designer & Design Engineer

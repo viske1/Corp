@@ -4,6 +4,7 @@ import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { PROJECTS } from "@/lib/projects";
+import { playSound } from "@/lib/sound";
 import { DropdownInterface } from "./DropdownInterface";
 import { usePageTransition } from "./PageTransition";
 import { useView } from "./ViewContext";
@@ -57,6 +58,10 @@ export function ProjectsBar() {
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => cancelClose, []);
+
+  useEffect(() => {
+    if (open) playSound("dropdown_hover_2");
+  }, [open]);
 
   return (
     <div className="relative" onMouseEnter={show} onMouseLeave={scheduleClose}>
@@ -129,6 +134,7 @@ export function ProjectsBar() {
                 <button
                   type="button"
                   role="menuitem"
+                  onMouseEnter={() => playSound("tap_project_dropdown_2")}
                   onClick={() => {
                     close();
                     if (active) return;

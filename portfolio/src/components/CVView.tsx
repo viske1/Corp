@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useView } from "./ViewContext";
 import { useEntering } from "./PageTransition";
+import { playSound } from "@/lib/sound";
 import { SpinnerLoader } from "./SpinnerLoader";
 import { CodeBlock } from "./CodeBlock";
 import { ThemeSwitcher } from "./ThemeSwitcher";
@@ -238,6 +239,7 @@ export function CVView() {
   const expandItem = (i: number) => {
     const slotEl = itemSlotRefs.current[i];
     if (!slotEl) return;
+    playSound("card_cv");
     const rect = slotEl.getBoundingClientRect();
     // First, set expanded with the anchor and ensure expandedActive is false
     setExpandedActive(false);
@@ -274,6 +276,7 @@ export function CVView() {
   const [navTick, setNavTick] = useState(0);
 
   const navigateExpanded = (direction: 1 | -1) => {
+    if (expanded) playSound("swap_card_cv");
     setExpanded((prev) => {
       if (!prev) return prev;
       const nextIndex =
@@ -327,6 +330,10 @@ export function CVView() {
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expanded]);
+
+  useEffect(() => {
+    if (isOpen) playSound("cv_entrance");
+  }, [isOpen]);
 
   // Reset to all spinners whenever we close
   useEffect(() => {
@@ -721,9 +728,10 @@ export function CVView() {
                               itemSlotRefs.current[i] = el;
                             }}
                             onClick={() => expandItem(i)}
-                            onMouseEnter={(e) =>
-                              updateHover(folderIdx, e.currentTarget)
-                            }
+                            onMouseEnter={(e) => {
+                              updateHover(folderIdx, e.currentTarget);
+                              playSound("tap_project_dropdown_2");
+                            }}
                             className={`relative flex flex-col py-2 pr-2 pl-8 -ml-6 rounded-xl cursor-pointer pointer-events-auto ${
                               isSelected
                                 ? "bg-neutrallight-200/50 dark:bg-buttondark-900/30"
