@@ -16,7 +16,7 @@ const WIDTH = 280;
 // White glow lifting the left-hand icons off the background image.
 const glow = "drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]";
 
-// Read-aloud player, under the bottom navigation. Shown while a project is
+// Read-aloud player, above the bottom navigation. Shown while a project is
 // being read (playing or paused): status / play-pause on the left, the
 // project and the part being read in the middle, previous / next project on
 // the right. It rises and unblurs in when reading starts.
@@ -66,7 +66,7 @@ export function PlayerBar() {
             alt=""
             fill
             sizes={`${WIDTH}px`}
-            className="-z-10 object-cover opacity-10"
+            className="-z-10 object-cover opacity-30"
           />
           <div
             aria-hidden
@@ -117,12 +117,18 @@ export function PlayerBar() {
             </span>
           </button>
 
+          {/* Glass icon on its app colour, glowing in that colour. Served
+              as-is, like in the project switcher. */}
           <Image
-            src={`/img/img_icon_${project.slug}.png`}
+            src={project.glassBgIcon}
             alt=""
             width={24}
             height={24}
-            className="shrink-0 w-6 h-6 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]"
+            unoptimized
+            className="shrink-0 w-6 h-6"
+            style={{
+              filter: `drop-shadow(0 2px 8px rgb(${project.color} / 0.7))`,
+            }}
           />
 
           <div className="flex flex-col min-w-0 flex-1">

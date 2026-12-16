@@ -10,6 +10,8 @@ export type Project = {
   // background on hover.
   glassIcon: string;
   glassBgIcon: string;
+  // Accent colour of the app icon, as "r g b" (for coloured glows).
+  color: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -22,6 +24,7 @@ export const PROJECTS: Project[] = [
     tagline: "L'assistant juridique voix-first.",
     glassIcon: "/img/img_icon_nestor_glass.png",
     glassBgIcon: "/img/img_icon_nestor_glass_bg.png",
+    color: "132 160 60",
   },
   {
     name: "biiim Solution",
@@ -32,6 +35,7 @@ export const PROJECTS: Project[] = [
     tagline: "Le TMS augmenté par l'IA.",
     glassIcon: "/img/img_icon_biiim_solution_glass.png",
     glassBgIcon: "/img/img_icon_biiim_solution_glass_bg.png",
+    color: "70 120 190",
   },
   {
     name: "RapidTrigger",
@@ -42,5 +46,6 @@ export const PROJECTS: Project[] = [
     tagline: "Les raccourcis du Mac, réunis.",
     glassIcon: "/img/img_icon_rapidTrigger_glass.png",
     glassBgIcon: "/img/img_icon_rapidTrigger_glass_bg.png",
+    color: "130 80 190",
   },
 ];
