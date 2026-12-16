@@ -11,6 +11,8 @@ export type SpeechSegment = {
   text: string;
   // Index of the content section the segment belongs to.
   section: number;
+  // Title of the part being read: the point's, or else the section's.
+  label: string;
 };
 
 const MAX_SEGMENT = 260;
@@ -49,7 +51,8 @@ export function speechSegments(slug: string): SpeechSegment[] {
 
   const segments: SpeechSegment[] = [];
   (PROJECT_CONTENT[slug] ?? []).forEach((section, index) => {
-    const push = (text: string) => segments.push({ text, section: index });
+    const push = (text: string, label = section.title) =>
+      segments.push({ text, section: index, label });
 
     // The very first segment is kept to the title and one sentence: it's
     // the one the listener waits for, so it should be quick to generate.
@@ -59,12 +62,12 @@ export function speechSegments(slug: string): SpeechSegment[] {
       ? [lead, ...group(after.join(" "))].filter(Boolean)
       : group(section.body ?? "");
     push(first ? `${asSentence(section.title)} ${first}` : asSentence(section.title));
-    rest.forEach(push);
+    rest.forEach((t) => push(t));
 
     for (const point of section.points ?? []) {
       const [head, ...tail] = group(point.body);
-      push(`${asSentence(point.title)} ${head ?? ""}`.trim());
-      tail.forEach(push);
+      push(`${asSentence(point.title)} ${head ?? ""}`.trim(), point.title);
+      tail.forEach((t) => push(t, point.title));
     }
   });
 

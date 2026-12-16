@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+import { PROJECTS } from "./projects";
 import { speechSegments } from "./speech";
 
 // One read-aloud player for the whole site: starting a project stops any
@@ -14,12 +15,14 @@ type State = {
   status: SpeechStatus;
   // Content section of the segment being read (-1 when nothing is).
   section: number;
+  // Title of the part being read, for the player.
+  label: string;
 };
 
 // Gradium's free plan allows two concurrent generations.
 const PREFETCH = 2;
 
-let state: State = { slug: null, status: "idle", section: -1 };
+let state: State = { slug: null, status: "idle", section: -1, label: "" };
 const listeners = new Set<() => void>();
 const setState = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -29,7 +32,7 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-const IDLE: State = { slug: null, status: "idle", section: -1 };
+const IDLE: State = { slug: null, status: "idle", section: -1, label: "" };
 
 let audio: HTMLAudioElement | null = null;
 let index = 0;
@@ -72,7 +75,7 @@ async function playSegment(slug: string, i: number) {
     return;
   }
   index = i;
-  setState({ section: segments[i].section });
+  setState({ section: segments[i].section, label: segments[i].label });
 
   // The current segment first, so it gets a generation slot before the
   // ones prepared ahead.
@@ -126,7 +129,7 @@ function startSpeech(slug: string) {
     });
   }
   aborter = new AbortController();
-  setState({ slug, status: "loading", section: -1 });
+  setState({ slug, status: "loading", section: -1, label: "" });
   playSegment(slug, 0);
 }
 
@@ -158,17 +161,33 @@ export function warmSpeech(slug: string) {
   });
 }
 
+// Projects that can be read aloud, in the site's order.
+const readable = () =>
+  PROJECTS.map((p) => p.slug).filter((s) => speechSegments(s).length > 0);
+
+// Previous / next project's reading, wrapping around.
+export function skipProject(direction: 1 | -1) {
+  const slugs = readable();
+  if (slugs.length === 0) return;
+  const at = state.slug ? slugs.indexOf(state.slug) : -1;
+  const next = slugs[(at + direction + slugs.length) % slugs.length];
+  startSpeech(next);
+}
+
+// Pause / resume whatever is being read.
+export function togglePlayback() {
+  if (state.slug) toggleSpeech(state.slug);
+}
+
+// Whole player state, for the bottom-bar player. Playback outlives the
+// cards and pages: it's stopped from here, or ends with the last segment.
+export function useSpeechPlayer() {
+  return useSyncExternalStore(subscribe, () => state, () => IDLE);
+}
+
 export function useProjectSpeech(slug: string) {
   const current = useSyncExternalStore(subscribe, () => state, () => IDLE);
   const mine = current.slug === slug;
-
-  // Leaving the page (or unmounting the card) ends its reading.
-  useEffect(
-    () => () => {
-      if (state.slug === slug) stopSpeech();
-    },
-    [slug],
-  );
 
   return {
     status: mine ? current.status : ("idle" as SpeechStatus),

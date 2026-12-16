@@ -202,15 +202,15 @@ export function ProjectCard({
     leaveTimer.current = null;
   };
 
-  const { stop: stopSpeech } = speech;
+  // Closing the reading view doesn't stop a paused reading: it stays in
+  // the bottom-bar player, to be resumed from there.
   const scheduleClose = useCallback(() => {
     if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
     leaveTimer.current = window.setTimeout(() => {
       leaveTimer.current = null;
       setReading(false);
-      stopSpeech();
     }, LEAVE_GRACE);
-  }, [stopSpeech]);
+  }, []);
 
   const handleEnter = () => {
     hovered.current = true;
