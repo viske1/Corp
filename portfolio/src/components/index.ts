@@ -7,6 +7,7 @@ export { MultitaskBar } from "./MultitaskBar";
 export { ProgressiveBlur } from "./ProgressiveBlur";
 export { GridBackground } from "./GridBackground";
 export { ProjectCard } from "./ProjectCard";
+export { ProjectSection } from "./ProjectSection";
 export { BottomBar } from "./BottomBar";
 export { ProjectsBar } from "./ProjectsBar";
 export { DropdownInterface } from "./DropdownInterface";
