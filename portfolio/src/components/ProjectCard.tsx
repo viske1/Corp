@@ -11,6 +11,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
+import {
+  SpeechStatus,
+  useProjectSpeech,
+  warmSpeech,
+} from "@/lib/useProjectSpeech";
+import { SpinnerLoader } from "./SpinnerLoader";
 import { TransitionLink } from "./PageTransition";
 
 type ProjectCardProps = {
@@ -65,25 +71,60 @@ const subscribeReading = (onChange: () => void) => {
 };
 const canReadNow = () => window.matchMedia(READING_QUERY).matches;
 
+const PauseIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden
+  >
+    <rect x="6" y="4.5" width="4" height="15" rx="1.5" />
+    <rect x="14" y="4.5" width="4" height="15" rx="1.5" />
+  </svg>
+);
+
+// Read-aloud toggle: listen, pause, resume. Shows a spinner while the next
+// bit of speech is being generated.
 function LectureButton({
   name,
+  status,
+  onToggle,
   className = "",
 }: {
   name: string;
+  status: SpeechStatus;
+  onToggle: () => void;
   className?: string;
 }) {
+  const speaking = status === "playing" || status === "loading";
   return (
     <button
       type="button"
-      aria-label={`Lecture — ${name}`}
-      className={`${className} inline-flex items-center justify-center w-8 h-8 rounded-full bg-white cursor-pointer`}
+      onClick={onToggle}
+      aria-pressed={speaking}
+      aria-label={
+        speaking
+          ? `Mettre en pause la lecture de ${name}`
+          : status === "paused"
+            ? `Reprendre la lecture de ${name}`
+            : `Écouter la présentation de ${name}`
+      }
+      title={status === "error" ? "La lecture a échoué, réessayer" : undefined}
+      className={`${className} inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-black cursor-pointer`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/CorpIcon/lecture.svg"
-        alt=""
-        className="w-4 h-4 [filter:brightness(0)]"
-      />
+      {status === "loading" ? (
+        <SpinnerLoader size="sm" colorScheme="neutral" />
+      ) : status === "playing" ? (
+        <PauseIcon />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/CorpIcon/lecture.svg"
+          alt=""
+          className="w-4 h-4 [filter:brightness(0)]"
+        />
+      )}
     </button>
   );
 }
@@ -98,7 +139,7 @@ function DiscoverLink({
   return (
     <TransitionLink
       href={href}
-      className={`${className} inline-flex items-center gap-2 h-8 pl-3 pr-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-white text-[13px] font-semibold tracking-[-0.2px] whitespace-nowrap`}
+      className={`${className} inline-flex items-center gap-2 h-8 pl-3 pr-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-white text-[13px] font-semibold tracking-[-0.2px] whitespace-nowrap backdrop-blur-sm`}
     >
       Découvrir
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -129,6 +170,11 @@ export function ProjectCard({
     sections.length > 0;
   const [reading, setReading] = useState(false);
   const readTimer = useRef<number | null>(null);
+  const speech = useProjectSpeech(slug);
+  // While the project is being read aloud, the reading view stays open even
+  // if the pointer leaves the card.
+  const speaking = speech.status === "playing" || speech.status === "loading";
+  const hovered = useRef(false);
 
   // The base layout's own height, so the card can animate between it and
   // the reading height (height can't transition from `auto`).
@@ -156,7 +202,18 @@ export function ProjectCard({
     leaveTimer.current = null;
   };
 
+  const { stop: stopSpeech } = speech;
+  const scheduleClose = useCallback(() => {
+    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => {
+      leaveTimer.current = null;
+      setReading(false);
+      stopSpeech();
+    }, LEAVE_GRACE);
+  }, [stopSpeech]);
+
   const handleEnter = () => {
+    hovered.current = true;
     if (!canRead) return;
     clearTimers();
     if (reading) return;
@@ -164,18 +221,37 @@ export function ProjectCard({
   };
 
   const handleLeave = () => {
+    hovered.current = false;
     clearTimers();
-    if (!reading) return;
-    leaveTimer.current = window.setTimeout(
-      () => setReading(false),
-      LEAVE_GRACE,
-    );
+    if (reading && !speaking) scheduleClose();
   };
 
   useEffect(() => clearTimers, []);
 
-  // Auto-scroll of the reading column, stopped for good by any manual input.
+  // The reading view hints at listening: get its first bit ready.
+  useEffect(() => {
+    if (reading) warmSpeech(slug);
+  }, [reading, slug]);
+
+  // Reading paused or finished with the pointer already gone: close as if
+  // it had just left.
+  useEffect(() => {
+    if (reading && !speaking && !hovered.current) scheduleClose();
+  }, [reading, speaking, scheduleClose]);
+
+  // Listening opens the reading view straight away, so the text being read
+  // is in front of the reader.
+  const handleLecture = () => {
+    clearTimers();
+    if (canRead && !reading) setReading(true);
+    stopAutoScroll();
+    speech.toggle();
+  };
+
+  // Auto-scroll of the reading column, stopped for good by any manual input
+  // or by reading aloud, which scrolls to each section as it's read.
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const autoStopped = useRef(false);
   const stopAutoScroll = useCallback(() => {
     autoStopped.current = true;
@@ -217,6 +293,14 @@ export function ProjectCard({
       cancelAnimationFrame(frame);
     };
   }, [reading]);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const target = sectionRefs.current[speech.section];
+    if (!reading || !scroller || !target) return;
+    stopAutoScroll();
+    scroller.scrollTo({ top: target.offsetTop - 48, behavior: "smooth" });
+  }, [reading, speech.section, stopAutoScroll]);
 
   // Cascade order of the incoming elements (`--i`).
   const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -317,11 +401,14 @@ export function ProjectCard({
 
           {/* The cascade wrapper sits inside the shifted one: both move
               with `translate`, so they can't share an element. */}
-          <div
-            className={`absolute left-0 top-full z-40 ${actionsShift}`}
-          >
+          <div className={`absolute left-0 top-full z-40 ${actionsShift}`}>
             <div className="card-item flex items-center gap-2" style={order(2)}>
-              <LectureButton name={name} className={actionReveal} />
+              <LectureButton
+                name={name}
+                status={speech.status}
+                onToggle={handleLecture}
+                className={actionReveal}
+              />
               {href && (
                 <DiscoverLink
                   href={href}
@@ -382,7 +469,11 @@ export function ProjectCard({
               )}
             </div>
             <div className="card-item flex items-center gap-2" style={order(3)}>
-              <LectureButton name={name} />
+              <LectureButton
+                name={name}
+                status={speech.status}
+                onToggle={handleLecture}
+              />
               {href && <DiscoverLink href={href} />}
             </div>
           </div>
@@ -394,33 +485,43 @@ export function ProjectCard({
             onTouchStart={stopAutoScroll}
             onPointerDown={stopAutoScroll}
             onKeyDown={stopAutoScroll}
-            className="h-full overflow-y-auto overscroll-y-contain py-12 pr-4 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_bottom,transparent,#000_48px,#000_calc(100%-64px),transparent)]"
+            className="relative h-full overflow-y-auto overscroll-y-contain py-12 pr-4 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_bottom,transparent,#000_48px,#000_calc(100%-64px),transparent)]"
           >
             <div className="flex flex-col gap-10">
               {sections.map((s, i) => (
                 <section
                   key={s.id}
-                  className="card-item flex flex-col gap-4"
+                  ref={(el) => {
+                    sectionRefs.current[i] = el;
+                  }}
+                  className="card-item"
                   style={order(4 + i)}
                 >
-                  <h4 className="text-white text-[20px] font-medium tracking-[-0.5px]">
-                    {s.title}
-                  </h4>
-                  {s.body && (
-                    <p className="text-white/60 text-[15px] leading-[1.6] font-medium tracking-[-0.3px]">
-                      {s.body}
-                    </p>
-                  )}
-                  {s.points?.map((p) => (
-                    <div key={p.title} className="flex flex-col gap-1.5">
-                      <h5 className="text-white/90 text-[15px] font-semibold tracking-[-0.3px]">
-                        {p.title}
-                      </h5>
+                  {/* While reading aloud, the other sections step back. */}
+                  <div
+                    className={`flex flex-col gap-4 transition-opacity duration-500 ${
+                      speech.active && speech.section !== i ? "opacity-35" : ""
+                    }`}
+                  >
+                    <h4 className="text-white text-[20px] font-medium tracking-[-0.5px]">
+                      {s.title}
+                    </h4>
+                    {s.body && (
                       <p className="text-white/60 text-[15px] leading-[1.6] font-medium tracking-[-0.3px]">
-                        {p.body}
+                        {s.body}
                       </p>
-                    </div>
-                  ))}
+                    )}
+                    {s.points?.map((p) => (
+                      <div key={p.title} className="flex flex-col gap-1.5">
+                        <h5 className="text-white/90 text-[15px] font-semibold tracking-[-0.3px]">
+                          {p.title}
+                        </h5>
+                        <p className="text-white/60 text-[15px] leading-[1.6] font-medium tracking-[-0.3px]">
+                          {p.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </section>
               ))}
             </div>
