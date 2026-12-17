@@ -1,6 +1,7 @@
 "use client";
 
-import { ReactNode, useLayoutEffect, useRef } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { playSound } from "@/lib/sound";
 import { useView } from "./ViewContext";
 import { leaveStyle, useEntering, usePageTransition } from "./PageTransition";
 
@@ -22,6 +23,14 @@ export function MainContent({ children }: MainContentProps) {
   useLayoutEffect(() => {
     if (arrived && ref.current) ref.current.scrollTop = savedScrollTop;
   }, [arrived]);
+
+  // Coming back to the main view (closing the CV, or arriving from a
+  // project). Not on first load, where it's shown from the start.
+  const wasHidden = useRef(hidden);
+  useEffect(() => {
+    if (!hidden && wasHidden.current) playSound("return");
+    wasHidden.current = hidden;
+  }, [hidden]);
 
   return (
     <main

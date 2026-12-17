@@ -215,7 +215,7 @@ export function ProjectCard({
 
   const handleEnter = () => {
     hovered.current = true;
-    playSound("hover_card_project");
+    playSound("hover_card_project_2");
     if (!canRead) return;
     clearTimers();
     if (reading) return;
