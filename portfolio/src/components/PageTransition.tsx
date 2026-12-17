@@ -29,7 +29,7 @@ export function leaveStyle(hidden: boolean): CSSProperties {
   return {
     opacity: hidden ? 0 : 1,
     transform: hidden ? "scale(0.92)" : "scale(1)",
-    filter: hidden ? "blur(8px)" : "blur(0px)",
+    filter: hidden ? "blur(8px)" : "none",
     transition: hidden
       ? `opacity 300ms ${easing}, transform 380ms ${easing}, filter 280ms ${easing}`
       : `opacity 320ms ${easing} 200ms, transform 380ms ${easing} 200ms, filter 320ms ${easing} 200ms`,

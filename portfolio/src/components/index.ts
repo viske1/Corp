@@ -33,3 +33,5 @@ export { CustomTooltip } from "./CustomTooltip";
 export { HoverList } from "./HoverList";
 export { ThemeProvider } from "./ThemeProvider";
 export { TopSettings } from "./TopSettings";
+export { ProjectGallery, type Shot } from "./ProjectGallery";
+export { ProjectHero } from "./ProjectHero";

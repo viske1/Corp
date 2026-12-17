@@ -1,33 +1,57 @@
-import { PageContent, ProjectSection, TransitionLink } from "@/components";
+import {
+  PageContent,
+  ProjectHero,
+  ProjectGallery,
+  ProjectSection,
+    type Shot,
+} from "@/components";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
+
+const shot = (n: number, caption: string): Shot => ({
+  src: `/rapidTrigger/rapidtrigger-${String(n).padStart(2, "0")}.png`,
+  caption,
+});
+
+// Screenshots shown under the matching written section.
+const SHOTS: Record<string, Shot[]> = {
+  mecaniques: [
+    shot(8, "Liste des raccourcis et rappel des combinaisons en ⌘"),
+    shot(2, "Menu de l'application et panneau des raccourcis disponibles"),
+    shot(3, "⌘ au survol : créer un raccourci sur une entrée libre"),
+    shot(4, "⌘ au survol : modifier un raccourci existant"),
+    shot(5, "Nouveau raccourci : le conseiller montre ce qui est pris"),
+    shot(6, "Combinaison libre, illuminée sur le clavier"),
+    shot(7, "Confirmation avant d'abandonner la saisie"),
+    shot(9, "Raccourcis non assignés, export et import"),
+    shot(10, "Sélecteur des jeux de raccourcis"),
+    shot(12, "Dupliquer, renommer ou supprimer un jeu"),
+    shot(11, "Création d'un nouveau jeu"),
+  ],
+  demo: [shot(1, "Le bureau macOS de la démo, dans le navigateur")],
+};
 
 export default function RapidTriggerProject() {
   return (
-    <PageContent className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-[120px] pb-[320px] flex flex-col gap-16">
-      <TransitionLink
-        href="/"
-        className="reveal font-sans font-medium text-[13px] tracking-[-0.2px] text-neutrallight-700 dark:text-neutraldark-600 hover:text-neutrallight-900 dark:hover:text-neutraldark-900 transition-colors w-fit"
-      >
-        ← Retour
-      </TransitionLink>
+    <PageContent className="pb-[320px]">
+      <ProjectHero
+        slug="rapidtrigger"
+        specs="Projet · macOS · 2026"
+        title="RapidTrigger — tous les raccourcis du Mac, au même endroit."
+      />
 
-      <header className="flex flex-col gap-6">
-        <p className="reveal font-sans font-medium text-[13px] tracking-[-0.2px] text-neutrallight-700 dark:text-neutraldark-600 uppercase">
-          Projet · macOS · 2026
-        </p>
-        <h1 className="reveal text-[44px] sm:text-[56px] leading-[1.05] font-semibold tracking-[-1.5px] text-neutrallight-900 dark:text-neutraldark-900">
-          RapidTrigger — tous les raccourcis du Mac, au même endroit.
-        </h1>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-16">
         <p className="reveal font-sans font-medium text-[16px] leading-[1.6] tracking-[-0.3px] text-neutrallight-700 dark:text-neutraldark-600">
-          Voir, créer, modifier et auditer chaque raccourci clavier — apps,
-          dossiers, fichiers, URLs, scripts, système — sans fouiller les
-          réglages de chaque application.
+          {"Voir, créer, modifier et auditer chaque raccourci clavier — apps, dossiers, fichiers, URLs, scripts, système — sans fouiller les réglages de chaque application."}
         </p>
-      </header>
 
-      {PROJECT_CONTENT.rapidtrigger.map((section) => (
-        <ProjectSection key={section.id} section={section} />
-      ))}
+        {PROJECT_CONTENT.rapidtrigger.map((section) => (
+          <ProjectSection key={section.id} section={section}>
+            {SHOTS[section.id] && (
+              <ProjectGallery shots={SHOTS[section.id]} name={section.title} />
+            )}
+          </ProjectSection>
+        ))}
+      </div>
     </PageContent>
   );
 }

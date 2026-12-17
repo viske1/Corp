@@ -10,6 +10,14 @@ export type Project = {
   // background on hover.
   glassIcon: string;
   glassBgIcon: string;
+  // Logo at the top of the project page; the glass icon when not set.
+  heroIcon?: string;
+  // Solid silhouette of heroIcon, cutting its backdrop blur to the logo's
+  // shape (the glass PNG is too transparent to mask with).
+  heroMask?: string;
+  // heroIcon already drawn sheared (Figma skew baked in): shown as is,
+  // wider, instead of being sheared in CSS.
+  heroSheared?: boolean;
   // Accent colour of the app icon, as "r g b" (for coloured glows).
   color: string;
 };
@@ -24,6 +32,9 @@ export const PROJECTS: Project[] = [
     tagline: "L'assistant juridique voix-first.",
     glassIcon: "/img/img_icon_nestor_glass.png",
     glassBgIcon: "/img/img_icon_nestor_glass_bg.png",
+    heroIcon: "/img/glass_nestor.png",
+    heroMask: "/img/glass_nestor_mask.png",
+    heroSheared: true,
     color: "132 160 60",
   },
   {
@@ -35,6 +46,8 @@ export const PROJECTS: Project[] = [
     tagline: "Le TMS augmenté par l'IA.",
     glassIcon: "/img/img_icon_biiim_solution_glass.png",
     glassBgIcon: "/img/img_icon_biiim_solution_glass_bg.png",
+    heroIcon: "/img/glass_biiim_solution.png",
+    heroMask: "/img/glass_biiim_solution_mask.png",
     color: "70 120 190",
   },
   {
@@ -46,6 +59,8 @@ export const PROJECTS: Project[] = [
     tagline: "Les raccourcis du Mac, réunis.",
     glassIcon: "/img/img_icon_rapidTrigger_glass.png",
     glassBgIcon: "/img/img_icon_rapidTrigger_glass_bg.png",
+    heroIcon: "/img/glass_rapidTrigger.png",
+    heroMask: "/img/glass_rapidTrigger_mask.png",
     color: "130 80 190",
   },
 ];
