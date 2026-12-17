@@ -1,15 +1,18 @@
 "use client";
 
+import { IconButton } from "./IconButton";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { useEntering, usePageTransition } from "./PageTransition";
+import { useView } from "./ViewContext";
 
 const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
 
-// Settings button at the top of the project pages, where the CV view has
-// its own: centred at the Header pill's height. It leaves and comes back
-// with the page content on navigation.
+// Back and settings buttons at the top of the project pages, where the CV
+// view has its settings: centred at the Header pill's height. They leave and
+// come back with the page content on navigation.
 export function TopSettings() {
-  const { leaving } = usePageTransition();
+  const { leaving, navigate } = usePageTransition();
+  const { setView } = useView();
   const entering = useEntering();
   const shown = !leaving && !entering;
 
@@ -19,6 +22,7 @@ export function TopSettings() {
       style={{ transform: "translateY(84px)", padding: "4px 0", zIndex: 60 }}
     >
       <div
+        className="flex items-center gap-2"
         style={{
           opacity: shown ? 1 : 0,
           transform: shown ? "scale(1)" : "scale(0.6)",
@@ -29,6 +33,25 @@ export function TopSettings() {
           pointerEvents: shown ? "auto" : "none",
         }}
       >
+        <span className="relative inline-flex">
+          <IconButton
+            icon=""
+            buttonType="bordered"
+            colorScheme="neutral"
+            size="sm"
+            onClick={() => {
+              // Back home on the main view, not on the CV.
+              setView("normal");
+              navigate("/");
+            }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/CorpIcon/arrow_upward_alt.svg"
+            alt="Retour"
+            className="custom-icon pointer-events-none absolute inset-0 m-auto w-4 h-4 rotate-180"
+          />
+        </span>
         <ThemeSwitcher />
       </div>
     </div>

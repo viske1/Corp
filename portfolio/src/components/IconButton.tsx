@@ -129,7 +129,7 @@ export function IconButton({
         success:
           "bg-success-100 dark:bg-success-100 border-[1px] border-success-300 dark:border-success-300 text-success-900 dark:text-success-900 hover:bg-success-200 dark:hover:bg-success-200 active:bg-success-300 dark:active:bg-success-300",
         neutral:
-          "bg-neutrallight-100 dark:bg-buttondark-900/70 border-[1px] border-neutrallight-300 dark:border-buttonborderdark-900 text-neutrallight-900 dark:text-neutraldark-900 hover:border-neutrallight-300 dark:hover:border-buttonborderdark-900 hover:bg-neutrallight-200 dark:hover:bg-buttondark-900 active:bg-neutrallight-200 dark:active:bg-neutraldark-200 shadow-sm",
+          "bg-neutrallight-100 dark:bg-buttondark-900 border-[1px] border-neutrallight-300 dark:border-buttonborderdark-900 text-neutrallight-900 dark:text-neutraldark-900 hover:border-neutrallight-300 dark:hover:border-buttonborderdark-900 hover:bg-neutrallight-200 dark:hover:bg-buttondark-900 active:bg-neutrallight-200 dark:active:bg-neutraldark-200 shadow-sm",
       },
       solid: {
         primary:
