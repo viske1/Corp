@@ -67,26 +67,16 @@ const SOUNDS: Record<SoundName, SoundOptions & { file: string }> = {
   project_entrance: { file: "project_entrance.mp3", volume: 0.5, throttle: 600 },
 };
 
-// Background music: looped without a gap for as long as the site is open.
-// It lives in this module's audio context, not in a page, so client-side
-// navigations don't interrupt it. Faded in on the first gesture (browsers
-// don't allow sound before), faded out while the tab is hidden.
-const AMBIENT_FILE = "ambient.ogg";
-const AMBIENT_VOLUME = 0.15;
-const AMBIENT_FADE_IN = 3;
-const AMBIENT_FADE_HIDDEN = 0.6;
-
 // A play asked for while the context is still unlocking (the very click that
 // unlocks it) still goes out if the unlock lands within this delay.
 const UNLOCK_WINDOW = 300;
 
 // One audio context for the whole page, kept on window so a hot reload of
 // this module reuses it instead of piling up new (locked) ones.
-type Engine = { ctx: AudioContext; master: GainNode; ambient?: GainNode };
+type Engine = { ctx: AudioContext; master: GainNode };
 const scope = globalThis as typeof globalThis & { __uiSound?: Engine };
 let ctx: AudioContext | null = scope.__uiSound?.ctx ?? null;
 let master: GainNode | null = scope.__uiSound?.master ?? null;
-if (master) master.gain.value = MASTER_VOLUME;
 const buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
 const lastPlayed = new Map<SoundName, number>();
 
@@ -95,7 +85,7 @@ function context(): AudioContext | null {
   if (!ctx) {
     ctx = new AudioContext();
     master = ctx.createGain();
-    master.gain.value = MASTER_VOLUME;
+    master.gain.value = MASTER_VOLUME * outputLevel();
     master.connect(ctx.destination);
     scope.__uiSound = { ctx, master };
   }
@@ -122,6 +112,7 @@ function preloadSounds() {
 }
 
 export function playSound(name: SoundName, overrides: SoundOptions = {}) {
+  if (outputLevel() === 0) return;
   const c = context();
   if (!c || !master) return;
   const { volume = 1, rate = 1, variation = 0, throttle = 0 } = {
@@ -157,41 +148,64 @@ export function playSound(name: SoundName, overrides: SoundOptions = {}) {
     .catch(() => {});
 }
 
-function startAmbient() {
-  const c = context();
-  const engine = scope.__uiSound;
-  if (!c || !engine || engine.ambient) return;
-  const gain = c.createGain();
-  gain.gain.value = 0;
-  gain.connect(c.destination);
-  engine.ambient = gain;
+// Visitor's volume (settings menu), applied on top of MASTER_VOLUME and to
+// the project read-aloud. Remembered across visits.
+export type VolumeState = { volume: number; muted: boolean };
+const VOLUME_KEY = "portfolio-volume";
+let volumeState: VolumeState = { volume: 1, muted: false };
+const volumeListeners = new Set<() => void>();
 
-  fetch(`/sound/${AMBIENT_FILE}`)
-    .then((r) => r.arrayBuffer())
-    .then((data) => c.decodeAudioData(data))
-    .then((buffer) => {
-      const source = c.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.connect(gain);
-      source.start();
-      fadeAmbient(document.hidden ? 0 : AMBIENT_VOLUME, AMBIENT_FADE_IN);
-    })
-    .catch(() => {
-      // Let a later gesture try again.
-      gain.disconnect();
-      engine.ambient = undefined;
-    });
+if (typeof window !== "undefined") {
+  try {
+    const saved = JSON.parse(localStorage.getItem(VOLUME_KEY) ?? "null");
+    if (saved && typeof saved.volume === "number") {
+      volumeState = {
+        volume: Math.min(1, Math.max(0, saved.volume)),
+        muted: Boolean(saved.muted),
+      };
+    }
+  } catch {
+    // Storage unavailable: keep the default.
+  }
 }
 
-function fadeAmbient(target: number, seconds: number) {
-  const gain = scope.__uiSound?.ambient;
-  if (!ctx || !gain) return;
-  const now = ctx.currentTime;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setValueAtTime(gain.gain.value, now);
-  gain.gain.linearRampToValueAtTime(target, now + seconds);
+// Effective level of every site sound, 0 to 1.
+export const outputLevel = () => (volumeState.muted ? 0 : volumeState.volume);
+
+function applyVolume() {
+  if (ctx && master) {
+    master.gain.setTargetAtTime(
+      MASTER_VOLUME * outputLevel(),
+      ctx.currentTime,
+      0.015,
+    );
+  }
 }
+
+// An engine kept across a hot reload takes the saved level.
+applyVolume();
+
+export function setVolume(next: Partial<VolumeState>) {
+  volumeState = { ...volumeState, ...next };
+  applyVolume();
+  try {
+    localStorage.setItem(VOLUME_KEY, JSON.stringify(volumeState));
+  } catch {
+    // Not remembered, still applied.
+  }
+  volumeListeners.forEach((l) => l());
+}
+
+export function subscribeVolume(listener: () => void) {
+  volumeListeners.add(listener);
+  return () => {
+    volumeListeners.delete(listener);
+  };
+}
+
+export const getVolume = () => volumeState;
+const SERVER_VOLUME: VolumeState = { volume: 1, muted: false };
+export const getServerVolume = () => SERVER_VOLUME;
 
 // Unlock audio on gestures (every one, as the browser can suspend the
 // context again, e.g. when the audio output changes), and fetch the files as
@@ -201,13 +215,9 @@ if (typeof window !== "undefined") {
     const c = context();
     if (c && c.state !== "running") c.resume().catch(() => {});
     preloadSounds();
-    startAmbient();
   };
   for (const type of ["pointerdown", "keydown", "touchstart"]) {
     window.addEventListener(type, unlock, { capture: true });
   }
   window.addEventListener("pointermove", preloadSounds, { once: true });
-  document.addEventListener("visibilitychange", () =>
-    fadeAmbient(document.hidden ? 0 : AMBIENT_VOLUME, AMBIENT_FADE_HIDDEN),
-  );
 }

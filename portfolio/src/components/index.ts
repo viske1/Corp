@@ -32,3 +32,4 @@ export { SpinnerLoader } from "./SpinnerLoader";
 export { CustomTooltip } from "./CustomTooltip";
 export { HoverList } from "./HoverList";
 export { ThemeProvider } from "./ThemeProvider";
+export { TopSettings } from "./TopSettings";

@@ -21,7 +21,19 @@ interface DropdownInterfaceProps {
   nested?: boolean;
   /** Largeur et autres utilitaires du panneau. */
   className?: string;
+  /**
+   * Apparence du panneau (fond, bordure, arrondi, ombre, espacements), qui
+   * remplace celle par défaut. L'animation d'entrée et de sortie reste la même.
+   */
+  skin?: string;
 }
+
+/** Apparence par défaut du panneau. */
+export const DEFAULT_SKIN = `rounded-[32px] p-3 gap-2 flex flex-col
+  backdrop-blur-[10px] backdrop-saturate-150
+  border-[1px] border-neutrallight-300 dark:border-borderdark-900
+  bg-neutrallight-100/85 dark:bg-inputdark-900/85
+  shadow-[0_8px_24px_-6px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]`;
 
 /** Durée de la fermeture, à garder en phase avec dropdownWipeOut (globals.css). */
 const DURATION = 220;
@@ -52,6 +64,7 @@ export function DropdownInterface({
   align = "left",
   nested = false,
   className = "w-64",
+  skin = DEFAULT_SKIN,
 }: DropdownInterfaceProps) {
   const id = useId();
   const [mounted, setMounted] = useState(open);
@@ -156,15 +169,11 @@ export function DropdownInterface({
         // open : balayage d'apparition ; closing : balayage inverse.
         data-state={visible ? "open" : open ? "opening" : "closing"}
         data-placement={placement}
-        className={`dropdown-interface ${className} ${
+        className={`dropdown-interface ${className} ${skin} ${
           isTop ? "origin-bottom" : "origin-top"
-        } rounded-[32px] p-3 gap-2 flex flex-col
+        }
           transition-[opacity,scale,filter] duration-[120ms,200ms,200ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none
-          ${visible ? "opacity-100 scale-100 blur-none" : "opacity-0 scale-95 blur-[6px]"}
-          backdrop-blur-[10px] backdrop-saturate-150
-          border-[1px] border-neutrallight-300 dark:border-borderdark-900
-          bg-neutrallight-100/90 dark:bg-inputdark-900/95
-          shadow-[0_8px_24px_-6px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]`}
+          ${visible ? "opacity-100 scale-100 blur-none" : "opacity-0 scale-95 blur-[6px]"}`}
       >
         {children}
       </div>

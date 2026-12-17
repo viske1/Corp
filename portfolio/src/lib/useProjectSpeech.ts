@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { PROJECTS } from "./projects";
+import { outputLevel, subscribeVolume } from "./sound";
 import { speechSegments } from "./speech";
 
 // One read-aloud player for the whole site: starting a project stops any
@@ -124,6 +125,7 @@ function startSpeech(slug: string) {
   if (!audio) {
     audio = new Audio();
     audio.preload = "auto";
+    audio.volume = outputLevel();
     audio.addEventListener("ended", () => {
       if (state.slug) playSegment(state.slug, index + 1);
     });
@@ -132,6 +134,11 @@ function startSpeech(slug: string) {
   setState({ slug, status: "loading", section: -1, label: "" });
   playSegment(slug, 0);
 }
+
+// The settings menu's volume applies to the reading too.
+subscribeVolume(() => {
+  if (audio) audio.volume = outputLevel();
+});
 
 function toggleSpeech(slug: string) {
   if (state.slug !== slug || state.status === "idle" || state.status === "error") {

@@ -59,9 +59,9 @@ const ICON_SIZE_MAP: Record<number, string> = {
 
 const BUTTON_SIZE_MAP: Record<Size, string> = {
   xs: "w-[22px] h-[22px] rounded-[5.5px]",
-  sm: "w-7 h-7 rounded-lg",
-  md: "w-8 h-8 rounded-lg",
-  lg: "w-9 h-9 rounded-lg",
+  sm: "w-7 h-7 rounded-[100px]",
+  md: "w-[28px] h-[28px] rounded-[100px]",
+  lg: "w-9 h-9 rounded-[100px]",
 };
 
 export function IconButton({
