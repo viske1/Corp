@@ -34,6 +34,14 @@ const SECTIONS = [
   // },
 ];
 
+// The page background, viewport-fixed like the body's, so the fades over
+// the content match it exactly at every point.
+const pageBackground = {
+  backgroundColor: "var(--background-top)",
+  backgroundImage: "var(--background-image)",
+  backgroundAttachment: "fixed",
+} as const;
+
 export default function Home() {
   return (
     <>
@@ -99,21 +107,23 @@ export default function Home() {
       <ProgressiveBlur position="top" height={160} />
       <ProgressiveBlur position="bottom" height={200} />
 
-      {/* Background fade layers — same color as page bg, fade from solid at edges to transparent */}
+      {/* Background fade layers — the page bg itself (gradient included), fade from solid at edges to transparent */}
       <div
         className="pointer-events-none fixed top-0 left-0 right-0 z-30"
         style={{
           height: 160,
-          background:
-            "linear-gradient(to bottom, var(--background) 0%, var(--background) 30%, transparent 100%)",
+          ...pageBackground,
+          maskImage:
+            "linear-gradient(to bottom, black 0%, black 30%, transparent 100%)",
         }}
       />
       <div
         className="pointer-events-none fixed bottom-0 left-0 right-0 z-30"
         style={{
           height: 200,
-          background:
-            "linear-gradient(to top, var(--background) 0%, var(--background) 30%, transparent 100%)",
+          ...pageBackground,
+          maskImage:
+            "linear-gradient(to top, black 0%, black 30%, transparent 100%)",
         }}
       />
     </>

@@ -5,6 +5,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --background-top: var(--background);
+  --background-bottom: var(--background);
+  --background-image: none;
 }
 
 @theme inline {
@@ -119,10 +122,22 @@
 .dark {
   --background: #121212;
   --foreground: #ededed;
+  /* Page background: radial gradient centred at the bottom of the viewport,
+     #141414 there, black towards the top. */
+  --background-top: #000000;
+  --background-bottom: #141414;
+  --background-image: radial-gradient(
+    ellipse 120% 100% at 50% 100%,
+    var(--background-bottom) 0%,
+    var(--background-top) 100%
+  );
 }
 
 body {
-  background: var(--background);
+  background: var(--background-top);
+  background-image: var(--background-image);
+  /* Fixed: the gradient follows the viewport, not the page height. */
+  background-attachment: fixed;
   color: var(--foreground);
   font-family:
     var(--font-geist-sans),
