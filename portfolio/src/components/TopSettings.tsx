@@ -7,6 +7,12 @@ import { useView } from "./ViewContext";
 
 const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
 
+// Drop shadow lifting each button, plus a wide spread in the page colour
+// that dims the text scrolling right behind it.
+const lift = `relative inline-flex rounded-full
+  shadow-[0_6px_16px_-4px_rgba(0,0,0,0.2),0_0_24px_10px_rgba(255,255,255,0.85)]
+  dark:shadow-[0_4px_12px_0px_rgba(11,11,11,0.5),0_0_28px_12px_rgba(33,33,33,0.4)]`;
+
 // Back and settings buttons at the top of the project pages, where the CV
 // view has its settings: centred at the Header pill's height. They leave and
 // come back with the page content on navigation.
@@ -33,7 +39,7 @@ export function TopSettings() {
           pointerEvents: shown ? "auto" : "none",
         }}
       >
-        <span className="relative inline-flex">
+        <span className={lift}>
           <IconButton
             icon=""
             buttonType="bordered"
@@ -52,7 +58,9 @@ export function TopSettings() {
             className="custom-icon pointer-events-none absolute inset-0 m-auto w-4 h-4 rotate-180"
           />
         </span>
-        <ThemeSwitcher />
+        <span className={lift}>
+          <ThemeSwitcher />
+        </span>
       </div>
     </div>
   );
