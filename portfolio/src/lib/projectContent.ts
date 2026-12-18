@@ -13,18 +13,40 @@ export type ContentSection = {
 
 const NESTOR: ContentSection[] = [
   {
-    id: "besoin",
-    title: "Le besoin",
-    body: "En tant que conducteur routier, je veux obtenir une réponse juridique fiable en quelques secondes depuis mon quai ou ma cabine, afin de trancher une situation immédiate sans devoir lire un texte ni appeler l'exploitation. Nestor répond, à la voix ou au clavier, aux questions sur les contrats types de transport et le corpus juridique qui encadre le métier.",
-  },
-  {
-    id: "utilisateur",
-    title: "L'utilisateur cible",
+    id: "mission",
+    title: "La mission",
     body: "25 à 60 ans. Debout sur un quai ou assis en cabine. Souvent avec des gants, parfois de nuit, réseau mobile médiocre. Il consulte l'application 4 secondes, pas 4 minutes. Il ne tape pas un paragraphe — il parle. Le ton de l'assistant est celui d'un ancien du métier qui explique en trois secondes sur un quai, pas d'un juriste qui rédige une note : tutoiement, deux ou trois phrases, chiffre ou règle d'abord, article ensuite, jamais de morale, et quand il ne sait pas il le dit sans détour.",
   },
   {
+    id: "besoin",
+    title: "Le besoin",
+    points: [
+      {
+        title: "Une réponse fiable",
+        body: "En tant que conducteur routier, je veux obtenir une réponse juridique fiable en quelques secondes depuis mon quai ou ma cabine.",
+      },
+      {
+        title: "Trancher sur place",
+        body: "Afin de trancher une situation immédiate sans devoir lire un texte ni appeler l'exploitation.",
+      },
+      {
+        title: "À la voix ou au clavier",
+        body: "Nestor répond, à la voix ou au clavier, aux questions sur les contrats types de transport et le corpus juridique qui encadre le métier.",
+      },
+      {
+        title: "Pensé pour le terrain",
+        body: "Gants, lumière directe, nuit, usage à une main, réseau dégradé — d'où un soin particulier porté aux états d'erreur et de latence longue, qui ne sont pas des cas limites mais le quotidien.",
+      },
+    ],
+  },
+  {
+    id: "conception",
+    title: "Conception",
+    body: "La marque est un N blanc en Archivo 600 sur fond sombre, sans avatar ni personnage dessiné — le personnage étant porté par le ton des réponses. Le parti pris initial : palette sombre par défaut (fond 0E0F10, texte F2F1EE), accent ocre réservé au bouton micro et à l'anneau de source. La version actuelle a dérivé vers une interface claire et un accent vert d'eau, qui cohabitent mal avec l'icône de l'application. Trancher entre les deux directions fait partie de la mission, l'interface claire se défendant mieux en plein jour sur un quai.",
+  },
+  {
     id: "mecaniques",
-    title: "Les cinq mécaniques",
+    title: "Mécaniques & résultats",
     points: [
       {
         title: "L'accueil contextuel",
@@ -47,16 +69,6 @@ const NESTOR: ContentSection[] = [
         body: "Permet de soumettre une lettre de voiture, une étiquette ou un relevé de température en lieu et place d'une question tapée.",
       },
     ],
-  },
-  {
-    id: "identite",
-    title: "Identité & direction visuelle",
-    body: "La marque est un N blanc en Archivo 600 sur fond sombre, sans avatar ni personnage dessiné — le personnage étant porté par le ton des réponses. Le parti pris initial : palette sombre par défaut (fond 0E0F10, texte F2F1EE), accent ocre réservé au bouton micro et à l'anneau de source. La version actuelle a dérivé vers une interface claire et un accent vert d'eau, qui cohabitent mal avec l'icône de l'application. Trancher entre les deux directions fait partie de la mission, l'interface claire se défendant mieux en plein jour sur un quai.",
-  },
-  {
-    id: "contraintes",
-    title: "Contraintes d'usage",
-    body: "Gants, lumière directe, nuit, usage à une main, réseau dégradé — d'où un soin particulier porté aux états d'erreur et de latence longue, qui ne sont pas des cas limites mais le quotidien.",
   },
 ];
 

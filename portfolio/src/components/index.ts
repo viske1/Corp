@@ -35,3 +35,12 @@ export { ThemeProvider } from "./ThemeProvider";
 export { TopSettings } from "./TopSettings";
 export { ProjectGallery, type Shot } from "./ProjectGallery";
 export { ProjectHero } from "./ProjectHero";
+export {
+  Chapters,
+  ConceptionChapter,
+  MechanicsChapter,
+  NeedsChapter,
+  ScreensChapter,
+  TextChapter,
+  type MechanicMedia,
+} from "./ProjectChapters";
