@@ -6,10 +6,6 @@ import { PROJECTS, type Project } from "@/lib/projects";
 import { useProjectSpeech, warmSpeech } from "@/lib/useProjectSpeech";
 import { SpinnerLoader } from "./SpinnerLoader";
 
-// Shear of the big logo beside the title (the mockup's skew: 31° horizontal,
-// -7° vertical).
-const LOGO_SKEW = "skew(31deg, -7deg)";
-
 // Margin around the logo for its drop shadow to spread into.
 const SHADOW_ROOM = 80;
 
@@ -57,6 +53,9 @@ export function ProjectHero({
             sizes="100vw"
             className="object-cover saturate-[0.7]"
           />
+          {/* Inside the image's frame, so the logo is cut by its rounded
+              edges and never shows outside it. */}
+          {project && <HeroLogo project={project} />}
         </div>
         <div
           className="absolute inset-0 z-[1]"
@@ -74,8 +73,6 @@ export function ProjectHero({
       </div>
 
       <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-[260px] sm:pt-[300px] pb-[120px] flex flex-col">
-        {project && <HeroLogo project={project} />}
-
         <p className="reveal relative z-[2] font-sans font-medium text-[13px] tracking-[-0.2px] text-neutrallight-700 dark:text-neutraldark-600 uppercase">
           {specs}
         </p>
@@ -105,7 +102,7 @@ export function ProjectHero({
   );
 }
 
-// The glass logo, sheared, with a backdrop blur and a drop shadow cut to its
+// The glass logo (drawn already sheared), with a backdrop blur and a drop shadow cut to its
 // shape (from its solid silhouette, the glass itself being too transparent).
 function HeroLogo({ project }: { project: Project }) {
   const src = project.heroIcon ?? project.glassIcon;
@@ -120,16 +117,9 @@ function HeroLogo({ project }: { project: Project }) {
   return (
     <div
       aria-hidden
-      className={`reveal pointer-events-none absolute top-[120px] sm:top-[110px] w-(--logo) ${
-        project.heroSheared
-          ? "left-[40%] sm:left-[calc(50%-40px)] [--logo:416px] sm:[--logo:728px]"
-          : "left-[45%] sm:left-1/2 [--logo:260px] sm:[--logo:468px]"
-      }`}
+      className="reveal pointer-events-none absolute top-[88px] sm:top-[78px] left-[38%] sm:left-[calc(50%-40px)] w-(--logo) [--logo:616px] sm:[--logo:1080px]"
     >
-      <div
-        className="relative"
-        style={{ transform: project.heroSheared ? undefined : LOGO_SKEW }}
-      >
+      <div className="relative">
         <div
           className="absolute"
           style={{

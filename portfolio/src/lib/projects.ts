@@ -15,9 +15,6 @@ export type Project = {
   // Solid silhouette of heroIcon, cutting its backdrop blur to the logo's
   // shape (the glass PNG is too transparent to mask with).
   heroMask?: string;
-  // heroIcon already drawn sheared (Figma skew baked in): shown as is,
-  // wider, instead of being sheared in CSS.
-  heroSheared?: boolean;
   // Accent colour of the app icon, as "r g b" (for coloured glows).
   color: string;
 };
@@ -34,7 +31,6 @@ export const PROJECTS: Project[] = [
     glassBgIcon: "/img/img_icon_nestor_glass_bg.png",
     heroIcon: "/img/glass_nestor.png",
     heroMask: "/img/glass_nestor_mask.png",
-    heroSheared: true,
     color: "132 160 60",
   },
   {
