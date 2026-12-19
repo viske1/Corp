@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CSSProperties, ReactNode } from "react";
+import { ReactNode } from "react";
 import type { ContentPoint, ContentSection } from "@/lib/projectContent";
 
 // Building blocks of a project page below its hero: a column framed by thin
@@ -220,36 +220,19 @@ function MechanicPair({
 }
 
 // One mechanic singled out in a framed card, with a wide image.
-// Border of the focus card: a gradient tilted slightly to the left, fading
-// out to nothing at the bottom. Drawn on a layer whose middle is cut out, so
-// the card itself stays see-through.
-const FOCUS_BORDER: CSSProperties = {
-  padding: 1,
-  background:
-    "linear-gradient(165deg, var(--focus-border) 0%, transparent 60%)",
-  mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-  WebkitMask:
-    "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-  maskComposite: "exclude",
-  WebkitMaskComposite: "xor",
-};
-
 // The image melts into the card on every side (its backdrop is opaque): a
-// rounded fade at the top and sides, from an ellipse rising from the bottom,
+// rounded fade at the top and sides, from an ellipse rising from the bottom
+// (eased with extra stops so it dies out gently),
 // and a long straight fade at the bottom.
 const FOCUS_IMAGE_FADE =
-  "radial-gradient(ellipse 62% 92% at 50% 100%, #000 50%, transparent 100%), linear-gradient(to bottom, #000 45%, transparent 100%)";
+  "radial-gradient(ellipse 64% 96% at 50% 100%, #000 30%, rgb(0 0 0 / 0.75) 50%, rgb(0 0 0 / 0.4) 68%, rgb(0 0 0 / 0.12) 85%, transparent 100%), linear-gradient(to bottom, #000 45%, transparent 100%)";
 
-// One mechanic singled out in a card spanning the whole chapter, with a wide
+// One mechanic singled out between two horizontal rules, which meet the
+// vertical rule of the pairs above and below in a ⊥ and a T, with a wide
 // image.
 function FocusMechanic({ point, image }: { point: ContentPoint; image: string }) {
   return (
-    <div className="reveal relative my-12 rounded-[28px] [--focus-border:rgb(0_0_0/0.14)] dark:[--focus-border:rgb(255_255_255/0.14)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit]"
-        style={FOCUS_BORDER}
-      />
+    <div className={`reveal border-y ${line}`}>
       <div className="px-8 pt-14 text-center flex flex-col gap-2 items-center">
         <h3 className={h3}>{point.title}</h3>
         <p className={`${small} max-w-[420px]`}>{point.body}</p>
@@ -303,7 +286,7 @@ export function MechanicsChapter({
           <MechanicPair key={`b${i}`} items={pair} />
         ))}
         {focused && (
-          <div className="px-4 sm:px-10">
+          <div className="px-6 sm:px-12 lg:px-[104px]">
             <FocusMechanic point={focused.point} image={focus.image} />
           </div>
         )}

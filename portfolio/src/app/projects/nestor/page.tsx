@@ -49,14 +49,14 @@ export default function NestorProject() {
           images={[
             {
               src: "/img/structure_conception_nestor.png",
-              width: 1763,
-              height: 794,
+              width: 2443,
+              height: 1102,
               alt: "Démarche de conception : Figma, revue, intégration, GitHub",
             },
             {
               src: "/img/conception_img_nestor.png",
-              width: 1190,
-              height: 767,
+              width: 2465,
+              height: 1588,
               alt: "Écrans Nestor, de la maquette à l'intégration",
               fade: true,
             },
