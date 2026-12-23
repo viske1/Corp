@@ -437,9 +437,27 @@ body {
   animation-delay: var(--reveal-delay, 0ms);
 }
 
+/* Project screen viewer: each new screen slides in from the side it comes
+   from (--swap-from, signed by the direction of the move). */
+@keyframes screenSwap {
+  from {
+    opacity: 0;
+    transform: translateY(var(--swap-from, 24px));
+    filter: blur(6px);
+  }
+}
+
+.screen-swap {
+  animation: screenSwap 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
+  }
+
+  .screen-swap {
+    animation: none;
   }
 
   .reveal.is-revealed {

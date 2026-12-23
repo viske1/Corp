@@ -7,6 +7,7 @@ import {
   ProjectHero,
   ScreensChapter,
   TextChapter,
+  type MechanicFocus,
   type MechanicMedia,
 } from "@/components";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
@@ -19,12 +20,30 @@ const SCREENS = Array.from({ length: 24 }, (_, i) => {
 const section = (id: string) =>
   PROJECT_CONTENT.nestor.find((s) => s.id === id)!;
 
-// Placeholder screens for each mechanic, until the real ones are chosen:
-// one main screen and three smaller ones.
-const MECHANIC_MEDIA: MechanicMedia[] = [0, 4, 8, 12, 16].map((at) => ({
-  screen: SCREENS[at],
-  thumbs: SCREENS.slice(at + 1, at + 4),
-}));
+// Screens of each mechanic, one folder each, in the order of its points.
+const folder = (dir: string, file: string, count: number) =>
+  Array.from({ length: count }, (_, i) => `/nestor/${dir}/${file}_${i + 1}.png`);
+
+const MECHANIC_MEDIA: MechanicMedia[] = [
+  { screens: folder("onboarding", "Onboarding", 9) },
+  { screens: folder("reponses_fiables", "reponse_fiable", 3) },
+  { screens: folder("session_personnalisee", "session_personnalisee", 3) },
+  { screens: folder("chronometre_parametrable", "chronometre_parametrable", 4) },
+  { screens: folder("kit_main_libre", "kit_main_libres", 2) },
+  { screens: folder("outils_accessibles", "outil_accessible", 12) },
+];
+
+// Wide images between the pairs of mechanics.
+const MECHANIC_FOCUSES: MechanicFocus[] = [
+  {
+    image: "/img/mecanique_conception_nestor_1.png",
+    alt: "Écrans Nestor en situation",
+  },
+  {
+    image: "/img/mecanique_conception_nestor_2.png",
+    alt: "Écrans Nestor en situation",
+  },
+];
 
 export default function NestorProject() {
   return (
@@ -65,7 +84,7 @@ export default function NestorProject() {
         <MechanicsChapter
           section={section("mecaniques")}
           media={MECHANIC_MEDIA}
-          focus={{ index: 2, image: "/img/mecanique_conception_nestor_1.png" }}
+          focuses={MECHANIC_FOCUSES}
         />
         <ScreensChapter screens={SCREENS} name="Nestor" />
       </Chapters>

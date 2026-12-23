@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ReactNode } from "react";
 import type { ContentPoint, ContentSection } from "@/lib/projectContent";
+import { MechanicScreens } from "./MechanicScreens";
 
 // Building blocks of a project page below its hero: a column framed by thin
 // borders, cut into chapters (mission, need, design, mechanics, screens),
@@ -154,12 +155,9 @@ export function ConceptionChapter({
 }
 
 export type MechanicMedia = {
-  // Main screen, shown in a phone frame, and a few smaller ones under it.
-  screen: string;
-  thumbs: string[];
+  // The mechanic's screens: the first one shown big, the others under it.
+  screens: string[];
 };
-
-const PHONE_FADE = "linear-gradient(to bottom, #000 45%, transparent 100%)";
 
 function Mechanic({
   point,
@@ -170,34 +168,11 @@ function Mechanic({
 }) {
   return (
     <div className="flex flex-col items-center px-6 sm:px-10 py-12">
-      <div className="reveal w-full max-w-[260px] flex flex-col gap-2">
+      <div className="reveal w-full max-w-[280px] flex flex-col gap-2">
         <h3 className={h3}>{point.title}</h3>
         <p className={small}>{point.body}</p>
       </div>
-      <div
-        className={`reveal mt-10 w-[190px] rounded-[36px] border-[1.5px] ${line} p-2`}
-        style={{ maskImage: PHONE_FADE }}
-      >
-        <div className="relative aspect-[9/19.5] rounded-[28px] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200">
-          <Image
-            src={media.screen}
-            alt={point.title}
-            fill
-            sizes="190px"
-            className="object-cover"
-          />
-        </div>
-      </div>
-      <div className="reveal mt-6 flex gap-1.5">
-        {media.thumbs.map((src) => (
-          <div
-            key={src}
-            className="relative w-9 aspect-[9/19.5] rounded-[6px] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200"
-          >
-            <Image src={src} alt="" fill sizes="36px" className="object-cover" />
-          </div>
-        ))}
-      </div>
+      <MechanicScreens screens={media.screens} name={point.title} />
     </div>
   );
 }
@@ -219,27 +194,36 @@ function MechanicPair({
   );
 }
 
-// One mechanic singled out in a framed card, with a wide image.
-// The image melts into the card on every side (its backdrop is opaque): a
+// The wide image melts into the page on every side: a
 // rounded fade at the top and sides, from an ellipse rising from the bottom
 // (eased with extra stops so it dies out gently),
 // and a long straight fade at the bottom.
 const FOCUS_IMAGE_FADE =
   "radial-gradient(ellipse 64% 96% at 50% 100%, #000 30%, rgb(0 0 0 / 0.75) 50%, rgb(0 0 0 / 0.4) 68%, rgb(0 0 0 / 0.12) 85%, transparent 100%), linear-gradient(to bottom, #000 45%, transparent 100%)";
 
-// One mechanic singled out between two horizontal rules, which meet the
-// vertical rule of the pairs above and below in a ⊥ and a T, with a wide
-// image.
-function FocusMechanic({ point, image }: { point: ContentPoint; image: string }) {
+// A wide image between two horizontal rules, which meet the vertical rule of
+// the pairs above and below in a ⊥ and a T, with an optional title and text.
+export type MechanicFocus = {
+  image: string;
+  alt: string;
+  title?: string;
+  body?: string;
+};
+
+function FocusMechanic({ focus }: { focus: MechanicFocus }) {
   return (
     <div className={`reveal border-y ${line}`}>
-      <div className="px-8 pt-14 text-center flex flex-col gap-2 items-center">
-        <h3 className={h3}>{point.title}</h3>
-        <p className={`${small} max-w-[420px]`}>{point.body}</p>
-      </div>
+      {focus.title && (
+        <div className="px-8 pt-14 text-center flex flex-col gap-2 items-center">
+          <h3 className={h3}>{focus.title}</h3>
+          {focus.body && (
+            <p className={`${small} max-w-[420px]`}>{focus.body}</p>
+          )}
+        </div>
+      )}
       <Image
-        src={image}
-        alt={point.title}
+        src={focus.image}
+        alt={focus.alt}
         width={2443}
         height={1461}
         sizes="(max-width: 1024px) 100vw, 960px"
@@ -254,44 +238,40 @@ function FocusMechanic({ point, image }: { point: ContentPoint; image: string })
   );
 }
 
-// Centred title, then the mechanics: a pair, one in focus, the rest in
-// pairs.
+// Centred title, then the mechanics two by two, with a wide image between
+// each pair.
 export function MechanicsChapter({
   section,
   media,
-  focus,
+  focuses,
 }: {
   section: ContentSection;
+  // Screens of each mechanic, in the order of the section's points.
   media: MechanicMedia[];
-  // Which mechanic is singled out, and its image.
-  focus: { index: number; image: string };
+  // Images put between the pairs, in order.
+  focuses: MechanicFocus[];
 }) {
   const items = (section.points ?? []).map((point, i) => ({
     point,
-    media: media[i % media.length],
+    media: media[i] ?? { screens: [] },
   }));
-  const before = items.slice(0, focus.index);
-  const focused = items[focus.index];
-  const after = items.slice(focus.index + 1);
-  const pairs = (list: typeof items) =>
-    Array.from({ length: Math.ceil(list.length / 2) }, (_, i) =>
-      list.slice(i * 2, i * 2 + 2),
-    );
+  const pairs = Array.from({ length: Math.ceil(items.length / 2) }, (_, i) =>
+    items.slice(i * 2, i * 2 + 2),
+  );
 
   return (
     <Chapter className="!px-0 sm:!px-0 lg:!px-0">
       <h2 className={`reveal text-center px-6 ${h2}`}>{section.title}</h2>
       <div className="mt-12 sm:mt-16">
-        {pairs(before).map((pair, i) => (
-          <MechanicPair key={`b${i}`} items={pair} />
-        ))}
-        {focused && (
-          <div className="px-6 sm:px-12 lg:px-[104px]">
-            <FocusMechanic point={focused.point} image={focus.image} />
+        {pairs.map((pair, i) => (
+          <div key={pair[0].point.title}>
+            <MechanicPair items={pair} />
+            {i < pairs.length - 1 && focuses[i] && (
+              <div className="px-6 sm:px-12 lg:px-[104px]">
+                <FocusMechanic focus={focuses[i]} />
+              </div>
+            )}
           </div>
-        )}
-        {pairs(after).map((pair, i) => (
-          <MechanicPair key={`a${i}`} items={pair} />
         ))}
       </div>
     </Chapter>

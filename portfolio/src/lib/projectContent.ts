@@ -47,25 +47,31 @@ const NESTOR: ContentSection[] = [
   {
     id: "mecaniques",
     title: "Mécaniques & résultats",
+    // One per folder of screens (public/nestor/<folder>), in the page's
+    // order. Placeholder text where the mechanic is still to be written.
     points: [
       {
         title: "L'accueil contextuel",
         body: "Trois cartes de situation — je charge, je roule, je décharge — remplacent le champ vide et dépliant chacune une quinzaine de formulations maîtrisées. C'est la mécanique qui détermine le taux d'usage et tient lieu d'onboarding. Elle cohabite avec un sélecteur de contrat type dont la persistance est un vrai risque métier : rester sur le mauvais référentiel renvoie des articles qui ne s'appliquent pas à la remorque.",
       },
       {
-        title: "Le format de bulle",
+        title: "Des réponses fiables",
         body: "La donnée ou la règle en tête, en gros. L'article ensuite sous forme de puce qui ouvre le texte source. Deux niveaux de source restent distinguables — réglementaire et interne au transporteur — avec un signalement lisible quand un document interne est périmé. La bulle porte aussi les actions d'enchaînement, dont l'appel à l'exploitation.",
       },
       {
-        title: "Le chrono de mise à disposition",
+        title: "Une session personnalisée",
+        body: "Texte à venir : la session s'adapte au conducteur, à son contrat type et à ses habitudes.",
+      },
+      {
+        title: "Le chrono paramétrable",
         body: "Démarre dans le fil de conversation et se poursuit en Live Activity, pour que le conducteur suive son temps d'attente sans garder l'application ouverte.",
       },
       {
-        title: "Le mode à côté du client",
+        title: "Le kit mains libres",
         body: "Fournit la formulation à adresser au donneur d'ordre, dans une situation où le conducteur est observé et doit parler vite et juste.",
       },
       {
-        title: "La photo comme question",
+        title: "Des outils accessibles",
         body: "Permet de soumettre une lettre de voiture, une étiquette ou un relevé de température en lieu et place d'une question tapée.",
       },
     ],

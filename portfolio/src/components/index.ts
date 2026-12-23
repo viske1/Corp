@@ -42,5 +42,6 @@ export {
   NeedsChapter,
   ScreensChapter,
   TextChapter,
+  type MechanicFocus,
   type MechanicMedia,
 } from "./ProjectChapters";
