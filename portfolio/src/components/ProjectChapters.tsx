@@ -1,7 +1,7 @@
 import Image from "next/image";
-import { ReactNode } from "react";
-import type { ContentPoint, ContentSection } from "@/lib/projectContent";
-import { MechanicScreens } from "./MechanicScreens";
+import { Fragment, ReactNode } from "react";
+import type { ContentSection } from "@/lib/projectContent";
+import { MechanicCard } from "./MechanicScreens";
 
 // Building blocks of a project page below its hero: a column framed by thin
 // borders, cut into chapters (mission, need, design, mechanics, screens),
@@ -155,44 +155,9 @@ export function ConceptionChapter({
 }
 
 export type MechanicMedia = {
-  // The mechanic's screens: the first one shown big, the others under it.
+  // The mechanic's screens: the first one shown big, the others next to it.
   screens: string[];
 };
-
-function Mechanic({
-  point,
-  media,
-}: {
-  point: ContentPoint;
-  media: MechanicMedia;
-}) {
-  return (
-    <div className="flex flex-col items-center px-6 sm:px-10 py-12">
-      <div className="reveal w-full max-w-[280px] flex flex-col gap-2">
-        <h3 className={h3}>{point.title}</h3>
-        <p className={small}>{point.body}</p>
-      </div>
-      <MechanicScreens screens={media.screens} name={point.title} />
-    </div>
-  );
-}
-
-// Two mechanics side by side, split by a vertical rule.
-function MechanicPair({
-  items,
-}: {
-  items: { point: ContentPoint; media: MechanicMedia }[];
-}) {
-  return (
-    <div
-      className={`grid sm:grid-cols-2 sm:divide-x divide-y sm:divide-y-0 ${line} [&>*]:border-inherit`}
-    >
-      {items.map((it) => (
-        <Mechanic key={it.point.title} point={it.point} media={it.media} />
-      ))}
-    </div>
-  );
-}
 
 // The wide image melts into the page on every side: a
 // rounded fade at the top and sides, from an ellipse rising from the bottom
@@ -201,8 +166,8 @@ function MechanicPair({
 const FOCUS_IMAGE_FADE =
   "radial-gradient(ellipse 64% 96% at 50% 100%, #000 30%, rgb(0 0 0 / 0.75) 50%, rgb(0 0 0 / 0.4) 68%, rgb(0 0 0 / 0.12) 85%, transparent 100%), linear-gradient(to bottom, #000 45%, transparent 100%)";
 
-// A wide image between two horizontal rules, which meet the vertical rule of
-// the pairs above and below in a ⊥ and a T, with an optional title and text.
+// A wide image in a frame with the same rounding as the mechanics' cards,
+// with an optional title and text.
 export type MechanicFocus = {
   image: string;
   alt: string;
@@ -212,7 +177,7 @@ export type MechanicFocus = {
 
 function FocusMechanic({ focus }: { focus: MechanicFocus }) {
   return (
-    <div className={`reveal border-y ${line}`}>
+    <div className={`reveal overflow-hidden rounded-[40px] sm:rounded-[56px] border ${line}`}>
       {focus.title && (
         <div className="px-8 pt-14 text-center flex flex-col gap-2 items-center">
           <h3 className={h3}>{focus.title}</h3>
@@ -238,41 +203,44 @@ function FocusMechanic({ focus }: { focus: MechanicFocus }) {
   );
 }
 
-// Centred title, then the mechanics two by two, with a wide image between
-// each pair.
+// Centred title, then the mechanics, one card each, the big screen
+// alternately on the left and on the right, with a wide image after every
+// two of them.
 export function MechanicsChapter({
   section,
   media,
   focuses,
+  background,
 }: {
   section: ContentSection;
   // Screens of each mechanic, in the order of the section's points.
   media: MechanicMedia[];
-  // Images put between the pairs, in order.
+  // Images put after every two mechanics, in order.
   focuses: MechanicFocus[];
+  // The project's image, behind each card.
+  background: string;
 }) {
-  const items = (section.points ?? []).map((point, i) => ({
-    point,
-    media: media[i] ?? { screens: [] },
-  }));
-  const pairs = Array.from({ length: Math.ceil(items.length / 2) }, (_, i) =>
-    items.slice(i * 2, i * 2 + 2),
-  );
+  const points = section.points ?? [];
 
   return (
-    <Chapter className="!px-0 sm:!px-0 lg:!px-0">
+    <Chapter className="!px-4 sm:!px-6 lg:!px-6">
       <h2 className={`reveal text-center px-6 ${h2}`}>{section.title}</h2>
-      <div className="mt-12 sm:mt-16">
-        {pairs.map((pair, i) => (
-          <div key={pair[0].point.title}>
-            <MechanicPair items={pair} />
-            {i < pairs.length - 1 && focuses[i] && (
-              <div className="px-6 sm:px-12 lg:px-[104px]">
-                <FocusMechanic focus={focuses[i]} />
-              </div>
-            )}
-          </div>
-        ))}
+      <div className="mt-12 sm:mt-16 flex flex-col gap-4 sm:gap-6">
+        {points.map((point, i) => {
+          const focus = i % 2 === 1 && i < points.length - 1 && focuses[(i - 1) / 2];
+          return (
+            <Fragment key={point.title}>
+              <MechanicCard
+                title={point.title}
+                body={point.body}
+                screens={media[i]?.screens ?? []}
+                background={background}
+                reverse={i % 2 === 1}
+              />
+              {focus && <FocusMechanic focus={focus} />}
+            </Fragment>
+          );
+        })}
       </div>
     </Chapter>
   );

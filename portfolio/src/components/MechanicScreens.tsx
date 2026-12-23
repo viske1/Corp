@@ -6,73 +6,136 @@ import { createPortal } from "react-dom";
 import { playSound } from "@/lib/sound";
 
 const smoothEasing = "cubic-bezier(0.22, 1, 0.36, 1)";
-const line = "border-neutrallight-300 dark:border-white/[0.08]";
-const PHONE_FADE = "linear-gradient(to bottom, #000 45%, transparent 100%)";
-// Small screens shown under the main one; past that, a card of dots says
+// Small screens shown next to the main one; past that, a card of dots says
 // there are more.
 const MAX_THUMBS = 3;
 
-// The screens of a mechanic: the first one big in a phone frame, a few
-// small ones under it. Clicking any of them opens the viewer, where the
-// arrow keys go through all of them.
-export function MechanicScreens({
+// Grain laid over the card's image.
+const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+
+// One mechanic in a card on the project's image: its main screen big, with
+// a drop shadow, on one side; on the other its title and text, and the
+// other screens at the bottom, against the big one. Clicking any screen
+// opens the viewer, where the arrow keys go through all of them.
+export function MechanicCard({
+  title,
+  body,
   screens,
-  name,
+  background,
+  reverse = false,
 }: {
+  title: string;
+  body?: string;
   screens: string[];
-  name: string;
+  // The project's image, as the card's background.
+  background: string;
+  // Big screen on the right instead of the left.
+  reverse?: boolean;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [main, ...rest] = screens;
   const thumbs = rest.slice(0, MAX_THUMBS);
   const more = rest.length > MAX_THUMBS;
+  // The card has no colour of its own: its image is masked, showing most on
+  // the screen's side and fading out progressively, with a radial hole in
+  // the text's corner, so the page itself shows through there.
+  const textSide = reverse ? "left" : "right";
+  const mask = `linear-gradient(to top ${textSide}, #000 0%, rgb(0 0 0 / 0.6) 35%, rgb(0 0 0 / 0.2) 65%, transparent 90%), radial-gradient(ellipse 85% 110% at top ${textSide}, transparent 0%, rgb(0 0 0 / 0.3) 45%, #000 100%)`;
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(0)}
-        aria-label={`Agrandir — ${name}`}
-        className={`reveal mt-10 w-[240px] sm:w-[280px] rounded-[44px] border-[1.5px] ${line} p-2 cursor-zoom-in transition-[scale] duration-300 hover:scale-[1.01]`}
-        style={{ maskImage: PHONE_FADE }}
+    <div className="reveal relative isolate overflow-hidden rounded-[40px] sm:rounded-[56px]">
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10"
+        style={{
+          maskImage: mask,
+          WebkitMaskImage: mask,
+          maskComposite: "intersect",
+          WebkitMaskComposite: "source-in",
+        }}
       >
-        <div className="relative aspect-[1287/2796] rounded-[36px] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200">
-          <Image src={main} alt={name} fill sizes="280px" className="object-cover" />
-        </div>
-      </button>
-      {thumbs.length > 0 && (
-        <div className="reveal mt-6 flex gap-2">
-          {thumbs.map((src, i) => (
-            <Thumb key={src} onClick={() => setOpen(i + 1)} label={`Écran ${i + 2}`}>
-              <Image src={src} alt="" fill sizes="56px" className="object-cover" />
-            </Thumb>
-          ))}
-          {more && (
-            <Thumb
-              onClick={() => setOpen(MAX_THUMBS + 1)}
-              label={`${rest.length - MAX_THUMBS} écrans de plus`}
-            >
-              <span className="absolute inset-0 flex items-center justify-center gap-[3px]">
-                {[0, 1, 2].map((d) => (
-                  <span
-                    key={d}
-                    className="w-[5px] h-[5px] rounded-full bg-neutrallight-600 dark:bg-neutraldark-600"
-                  />
-                ))}
-              </span>
-            </Thumb>
+        {/* Enlarged so the blur doesn't darken the edges. */}
+        <Image
+          src={background}
+          alt=""
+          fill
+          sizes="1104px"
+          className="object-cover saturate-[0.7] blur-[6px] scale-110"
+        />
+        {/* Grain, inside the mask so it fades out with the image. */}
+        <div
+          className="absolute inset-0 opacity-[0.35] mix-blend-overlay"
+          style={{ backgroundImage: NOISE, backgroundSize: "200px" }}
+        />
+      </div>
+
+      <div
+        className={`flex flex-col gap-10 p-8 sm:p-12 lg:h-[640px] lg:p-14 lg:gap-8 ${
+          reverse ? "lg:flex-row-reverse" : "lg:flex-row"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setOpen(0)}
+          aria-label={`Agrandir — ${title}`}
+          className="order-2 lg:order-none self-center lg:self-auto shrink-0 h-[460px] lg:h-full aspect-[1287/2796] relative rounded-[32px] overflow-hidden ring-1 ring-white/20 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.7),0_8px_24px_-8px_rgba(0,0,0,0.5)] cursor-zoom-in transition-[scale] duration-300 hover:scale-[1.01]"
+        >
+          <Image src={main} alt={title} fill sizes="260px" className="object-cover" />
+        </button>
+
+        <div
+          className={`contents lg:flex flex-1 flex-col justify-between ${
+            reverse ? "lg:items-end" : "lg:items-start"
+          }`}
+        >
+          <div
+            className={`order-1 lg:order-none max-w-[480px] flex flex-col gap-4 lg:pt-6 ${
+              reverse ? "lg:mr-16" : "lg:ml-16"
+            }`}
+          >
+            <h3 className="text-[28px] sm:text-[34px] leading-[1.1] font-semibold tracking-[-0.8px] text-neutrallight-900 dark:text-white">
+              {title}
+            </h3>
+            {body && (
+              <p className="font-sans font-medium text-[15px] sm:text-[16px] leading-[1.55] tracking-[-0.2px] text-neutrallight-700 dark:text-white/60">
+                {body}
+              </p>
+            )}
+          </div>
+
+          {thumbs.length > 0 && (
+            <div className="order-3 lg:order-none self-center lg:self-auto flex gap-3">
+              {thumbs.map((src, i) => (
+                <Thumb key={src} onClick={() => setOpen(i + 1)} label={`Écran ${i + 2}`}>
+                  <Image src={src} alt="" fill sizes="72px" className="object-cover" />
+                </Thumb>
+              ))}
+              {more && (
+                <Thumb
+                  onClick={() => setOpen(MAX_THUMBS + 1)}
+                  label={`${rest.length - MAX_THUMBS} écrans de plus`}
+                >
+                  <span className="absolute inset-0 flex items-center justify-center gap-[3px] bg-white/10">
+                    {[0, 1, 2].map((d) => (
+                      <span key={d} className="w-[5px] h-[5px] rounded-full bg-white/70" />
+                    ))}
+                  </span>
+                </Thumb>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
+
       {open !== null && (
         <ScreenViewer
           screens={screens}
-          name={name}
+          name={title}
           start={open}
           onClose={() => setOpen(null)}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -90,7 +153,7 @@ function Thumb({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="relative w-14 aspect-[1287/2796] rounded-[8px] overflow-hidden border border-neutrallight-300 dark:border-white/[0.12] bg-neutrallight-200 dark:bg-neutraldark-200 cursor-zoom-in transition-[scale,opacity] duration-200 hover:scale-[1.05] active:scale-[0.97]"
+      className="relative w-[60px] sm:w-[72px] aspect-[1287/2796] rounded-[10px] overflow-hidden ring-1 ring-white/20 bg-white/5 cursor-zoom-in transition-[scale] duration-200 hover:scale-[1.05] active:scale-[0.97]"
     >
       {children}
     </button>

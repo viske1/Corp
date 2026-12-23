@@ -85,6 +85,7 @@ export default function NestorProject() {
           section={section("mecaniques")}
           media={MECHANIC_MEDIA}
           focuses={MECHANIC_FOCUSES}
+          background="/img/bg_app_nestor.jpg"
         />
         <ScreensChapter screens={SCREENS} name="Nestor" />
       </Chapters>
