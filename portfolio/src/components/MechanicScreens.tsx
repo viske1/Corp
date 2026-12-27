@@ -198,6 +198,14 @@ function Thumb({
   );
 }
 
+// Blur layers following the wipe's edge: how blurry, and how far (in % of
+// the mask, either side of the edge's middle) each one reaches.
+const WIPE_BLUR = [
+  { blur: 3, band: 20 },
+  { blur: 8, band: 13 },
+  { blur: 16, band: 7 },
+];
+
 // Full-screen view of one screen. Up and down (keys or buttons) go to the
 // previous or next screen of the same mechanic, wrapping around; Escape or a
 // click outside closes it.
@@ -312,9 +320,6 @@ function ScreenViewer({
             <div
               key={`out-${swap}`}
               className="screen-wipe-out absolute inset-0"
-              onAnimationEnd={() =>
-                setView((v) => (v.swap === swap ? { ...v, leaving: null } : v))
-              }
             >
               <Image
                 src={screens[leaving]}
@@ -328,6 +333,11 @@ function ScreenViewer({
           <div
             key={`in-${swap}`}
             className={`absolute inset-0 ${swap > 0 ? "screen-wipe-in" : ""}`}
+            // The new screen is the last to finish: the old one goes then.
+            onAnimationEnd={(e) => {
+              if (e.target !== e.currentTarget) return;
+              setView((v) => (v.swap === swap ? { ...v, leaving: null } : v));
+            }}
           >
             <Image
               src={screens[index]}
@@ -338,6 +348,22 @@ function ScreenViewer({
               priority
             />
           </div>
+          {/* Progressive blur travelling with the edge, between the old and
+              the new screen: stacked bands, the blurrier the narrower,
+              centred on it. */}
+          {leaving !== null &&
+            WIPE_BLUR.map(({ blur, band }) => (
+              <div
+                key={`blur-${swap}-${blur}`}
+                aria-hidden
+                className="screen-wipe-blur absolute inset-x-0 top-0"
+                style={{
+                  backdropFilter: `blur(${blur}px)`,
+                  WebkitBackdropFilter: `blur(${blur}px)`,
+                  maskImage: `linear-gradient(168deg, transparent ${50 - band}%, #000 50%, transparent ${50 + band}%)`,
+                }}
+              />
+            ))}
         </div>
         {/* Next and previous already loading, for an instant swap. */}
         {neighbours.map((src) => (
