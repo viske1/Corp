@@ -13,6 +13,11 @@ const MAX_THUMBS = 3;
 // Grain laid over the card's image.
 const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
+// Frosted container holding the screens: light fill, soft white inner
+// shadow and a blur of what's behind.
+const GLASS =
+  "bg-white/[0.26] shadow-[inset_0_0_2.9px_rgba(255,255,255,0.3)] backdrop-blur-[4px]";
+
 // One mechanic in a card on the project's image: its main screen big, with
 // a drop shadow, on one side; on the other its title and text, and the
 // other screens at the bottom, against the big one. Clicking any screen
@@ -60,7 +65,7 @@ export function MechanicCard({
           alt=""
           fill
           sizes="1104px"
-          className="object-cover saturate-[0.7] blur-[6px] scale-110"
+          className="object-cover saturate-[0.7] blur-[2px] scale-105"
         />
         {/* Grain, inside the mask so it fades out with the image. */}
         <div
@@ -78,9 +83,26 @@ export function MechanicCard({
           type="button"
           onClick={() => setOpen(0)}
           aria-label={`Agrandir — ${title}`}
-          className="order-2 lg:order-none self-center lg:self-auto shrink-0 h-[460px] lg:h-full aspect-[1287/2796] relative rounded-[32px] overflow-hidden ring-1 ring-white/20 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.7),0_8px_24px_-8px_rgba(0,0,0,0.5)] cursor-zoom-in transition-[scale] duration-300 hover:scale-[1.01]"
+          className={`group order-2 lg:order-none self-center lg:self-auto shrink-0 h-[460px] lg:h-full relative cursor-zoom-in p-3 rounded-[44px] ${GLASS}`}
         >
-          <Image src={main} alt={title} fill sizes="260px" className="object-cover" />
+          <span className="relative block h-full aspect-[1287/2796] rounded-[32px] overflow-hidden shadow-[0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-[opacity,scale] duration-300 group-hover:opacity-85 group-hover:scale-[0.99]">
+            <Image src={main} alt={title} fill sizes="260px" className="object-cover" />
+          </span>
+          {/* Outer ring, drawn on hover: a thin border fading from white to
+              grey, coming in with a blur, a fade and a slight scale up. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -inset-3 rounded-[56px] p-px opacity-0 scale-[0.96] blur-[4px] transition-[opacity,scale,filter] duration-300 group-hover:opacity-100 group-hover:scale-100 group-hover:blur-none"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(153 153 153 / 0.12))",
+              mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+              WebkitMask:
+                "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+              maskComposite: "exclude",
+              WebkitMaskComposite: "xor",
+            }}
+          />
         </button>
 
         <div
@@ -104,7 +126,7 @@ export function MechanicCard({
           </div>
 
           {thumbs.length > 0 && (
-            <div className="order-3 lg:order-none self-center lg:self-auto flex gap-3">
+            <div className={`order-3 lg:order-none self-center lg:self-auto flex gap-4 p-5 rounded-[31px] ${GLASS}`}>
               {thumbs.map((src, i) => (
                 <Thumb key={src} onClick={() => setOpen(i + 1)} label={`Écran ${i + 2}`}>
                   <Image src={src} alt="" fill sizes="72px" className="object-cover" />
@@ -112,13 +134,24 @@ export function MechanicCard({
               ))}
               {more && (
                 <Thumb
+                  flat
                   onClick={() => setOpen(MAX_THUMBS + 1)}
                   label={`${rest.length - MAX_THUMBS} écrans de plus`}
                 >
-                  <span className="absolute inset-0 flex items-center justify-center gap-[3px] bg-white/10">
-                    {[0, 1, 2].map((d) => (
-                      <span key={d} className="w-[5px] h-[5px] rounded-full bg-white/70" />
-                    ))}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white/45">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
                   </span>
                 </Thumb>
               )}
@@ -143,17 +176,22 @@ function Thumb({
   children,
   onClick,
   label,
+  flat = false,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   label: string;
+  // No drop shadow (the "more screens" card).
+  flat?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="relative w-[60px] sm:w-[72px] aspect-[1287/2796] rounded-[10px] overflow-hidden ring-1 ring-white/20 bg-white/5 cursor-zoom-in transition-[scale] duration-200 hover:scale-[1.05] active:scale-[0.97]"
+      className={`relative w-[60px] sm:w-[72px] aspect-[1287/2796] rounded-[11px] overflow-hidden bg-white/5 cursor-zoom-in transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.97] ${
+        flat ? "" : "shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.25)]"
+      }`}
     >
       {children}
     </button>
