@@ -212,9 +212,13 @@ function ScreenViewer({
   start: number;
   onClose: () => void;
 }) {
-  const [index, setIndex] = useState(start);
-  // Direction of the last move, for the screen to slide in from it.
-  const [dir, setDir] = useState<1 | -1>(1);
+  // The screen shown, and the one it replaces while the wipe plays (none
+  // on opening); `swap` counts the moves, to restart the wipe on each.
+  const [{ index, leaving, swap }, setView] = useState<{
+    index: number;
+    leaving: number | null;
+    swap: number;
+  }>({ index: start, leaving: null, swap: 0 });
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -231,8 +235,11 @@ function ScreenViewer({
 
   const go = (d: 1 | -1) => {
     playSound("swap_card_cv");
-    setDir(d);
-    setIndex((i) => (i + d + screens.length) % screens.length);
+    setView((v) => ({
+      index: (v.index + d + screens.length) % screens.length,
+      leaving: v.index,
+      swap: v.swap + 1,
+    }));
   };
 
   useEffect(() => {
@@ -296,19 +303,41 @@ function ScreenViewer({
           transition: `opacity 300ms ${smoothEasing}, transform 500ms ${smoothEasing}`,
         }}
       >
-        <div
-          key={index}
-          className="screen-swap absolute inset-0 rounded-[clamp(24px,5vh,48px)] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.5)]"
-          style={{ "--swap-from": `${dir * 24}px` } as React.CSSProperties}
-        >
-          <Image
-            src={screens[index]}
-            alt={`${name} — écran ${index + 1}`}
-            fill
-            sizes="420px"
-            className="object-cover"
-            priority
-          />
+        {/* Each move wipes the screen downwards: the old one is masked away
+            from the top while the new one is unveiled from the top just
+            behind it, the frame showing for a moment in between, like a veil
+            passing over. */}
+        <div className="absolute inset-0 rounded-[clamp(24px,5vh,48px)] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.5)]">
+          {leaving !== null && (
+            <div
+              key={`out-${swap}`}
+              className="screen-wipe-out absolute inset-0"
+              onAnimationEnd={() =>
+                setView((v) => (v.swap === swap ? { ...v, leaving: null } : v))
+              }
+            >
+              <Image
+                src={screens[leaving]}
+                alt=""
+                fill
+                sizes="420px"
+                className="object-cover"
+              />
+            </div>
+          )}
+          <div
+            key={`in-${swap}`}
+            className={`absolute inset-0 ${swap > 0 ? "screen-wipe-in" : ""}`}
+          >
+            <Image
+              src={screens[index]}
+              alt={`${name} — écran ${index + 1}`}
+              fill
+              sizes="420px"
+              className="object-cover"
+              priority
+            />
+          </div>
         </div>
         {/* Next and previous already loading, for an instant swap. */}
         {neighbours.map((src) => (
