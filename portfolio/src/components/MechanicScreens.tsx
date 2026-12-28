@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { playSound } from "@/lib/sound";
 
@@ -198,6 +198,9 @@ function Thumb({
   );
 }
 
+// Gap between the wipes of the three screens.
+const WIPE_STAGGER = 70;
+
 // Blur layers following the wipe's edge: how blurry, and how far (in % of
 // the mask, either side of the edge's middle) each one reaches.
 const WIPE_BLUR = [
@@ -220,13 +223,20 @@ function ScreenViewer({
   start: number;
   onClose: () => void;
 }) {
-  // The screen shown, and the one it replaces while the wipe plays (none
-  // on opening); `swap` counts the moves, to restart the wipe on each.
-  const [{ index, leaving, swap }, setView] = useState<{
+  // The screen shown, and the one it replaces while the wipes play (none
+  // on opening); `swap` counts the moves, to restart the wipes on each, and
+  // `dir` is the way of the last one.
+  const [{ index, leaving, swap, dir }, setView] = useState<{
     index: number;
     leaving: number | null;
     swap: number;
-  }>({ index: start, leaving: null, swap: 0 });
+    dir: 1 | -1;
+  }>({ index: start, leaving: null, swap: 0, dir: 1 });
+
+  // The old screens go once the main screen's new one is fully unveiled:
+  // it ends after every old screen has been wiped away (sides included).
+  const wipeDone = () =>
+    setView((v) => (v.swap === swap ? { ...v, leaving: null } : v));
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -241,12 +251,18 @@ function ScreenViewer({
     setTimeout(onClose, 300);
   };
 
+  // Up stops at the first screen (there's nothing before it); down from the
+  // last one goes back to the start.
+  const indexRef = useRef(index);
+  indexRef.current = index;
   const go = (d: 1 | -1) => {
+    if (d === -1 && indexRef.current === 0) return;
     playSound("swap_card_cv");
     setView((v) => ({
       index: (v.index + d + screens.length) % screens.length,
       leaving: v.index,
       swap: v.swap + 1,
+      dir: d,
     }));
   };
 
@@ -281,10 +297,31 @@ function ScreenViewer({
     opacity: shown ? 1 : 0,
     transition: `opacity 300ms ${smoothEasing}`,
   };
-  const neighbours = [
-    screens[(index + 1) % screens.length],
-    screens[(index - 1 + screens.length) % screens.length],
-  ];
+  // Screens two steps away either way, already loading so that the next
+  // move (main screen and both sides) has them at hand.
+  const nearby = [-2, 2]
+    .map((o) => index + o)
+    .filter((i) => i >= 0 && i < screens.length)
+    .map((i) => screens[i]);
+
+  // The wipes run across the three screens towards where we're going (next:
+  // right, middle, left; previous: left, middle, right), a few ms apart.
+  const order = dir === 1 ? ["right", "main", "left"] : ["left", "main", "right"];
+  const wipeDelay = (slot: string) =>
+    ({ "--wipe-delay": `${order.indexOf(slot) * WIPE_STAGGER}ms` }) as React.CSSProperties;
+
+  // What each side shows around a given screen: the one before it (nothing
+  // before the first), the one after it, or past the last a card to go back
+  // to the start.
+  const screenLayer = (i: number, alt?: string): Layer => ({
+    key: screens[i],
+    node: <ScreenImage src={screens[i]} alt={alt} />,
+  });
+  const leftOf = (i: number): Layer => (i > 0 ? screenLayer(i - 1) : null);
+  const rightOf = (i: number): Layer =>
+    i < screens.length - 1
+      ? screenLayer(i + 1)
+      : { key: "back", node: <BackToStart /> };
 
   return createPortal(
     <div
@@ -294,60 +331,99 @@ function ScreenViewer({
       className="fixed inset-0 z-[100] flex items-center justify-center"
     >
       <div
-        className="absolute inset-0 bg-white/60 dark:bg-black/60 cursor-zoom-out"
+        // Fully opaque: nothing of the page shows behind the screens.
+        className="absolute inset-0 bg-white dark:bg-black cursor-zoom-out"
         onClick={close}
-        style={{
-          ...appear,
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)",
-        }}
+        style={appear}
       />
 
       <div
-        className="relative h-[min(86vh,880px)] aspect-[1287/2796] max-w-[calc(100vw-96px)]"
+        className="relative h-[calc(min(86vh,880px)-80px)] aspect-[1287/2796] max-w-[calc(100vw-96px)]"
         style={{
+          ...wipeDelay("main"),
           opacity: shown ? 1 : 0,
           transform: shown ? "scale(1)" : "scale(0.96)",
           transition: `opacity 300ms ${smoothEasing}, transform 500ms ${smoothEasing}`,
         }}
       >
+        {/* The screens on either side change with the same wipe as the main
+            one, tilted the other way and without its blur. */}
+        {screens.length > 1 && (leftOf(index) || (leaving !== null && leftOf(leaving))) && (
+          <SidePreview
+            side="left"
+            onClick={index > 0 ? () => go(-1) : undefined}
+            label="Écran précédent"
+            style={wipeDelay("left")}
+          >
+            <WipeLayers
+              swap={swap}
+              before={leaving !== null ? leftOf(leaving) : null}
+              after={leftOf(index)}
+              tilt="mirror"
+            />
+          </SidePreview>
+        )}
+        {screens.length > 1 && (
+          <SidePreview
+            side="right"
+            onClick={() => go(1)}
+            label={index < screens.length - 1 ? "Écran suivant" : "Revenir au début"}
+            style={wipeDelay("right")}
+          >
+            <WipeLayers
+              swap={swap}
+              before={leaving !== null ? rightOf(leaving) : null}
+              after={rightOf(index)}
+              tilt="mirror"
+            />
+          </SidePreview>
+        )}
+
+        {/* Where we are, story style: one bar per screen, the ones seen
+            full, the current one filling up, the next ones faint. Each bar
+            is at most 20px wide and they shrink when there are too many
+            to fit the screen's width. */}
+        {screens.length > 1 && (
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-full mb-5 flex justify-center gap-1.5"
+          >
+            {screens.map((src, i) => (
+              <span
+                key={src}
+                className="relative flex-1 min-w-0 max-w-5 h-1 rounded-full overflow-hidden bg-black/15 dark:bg-white/20"
+              >
+                {i <= index && (
+                  <span
+                    key={i === index ? `now-${swap}` : "seen"}
+                    className={`absolute inset-0 rounded-full bg-neutrallight-900 dark:bg-white origin-left ${
+                      i === index ? "story-fill" : ""
+                    }`}
+                  />
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+
         {/* Each move wipes the screen downwards: the old one is masked away
             from the top while the new one is unveiled from the top just
             behind it, the frame showing for a moment in between, like a veil
             passing over. */}
-        <div className="absolute inset-0 rounded-[clamp(24px,5vh,48px)] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.5)]">
-          {leaving !== null && (
-            <div
-              key={`out-${swap}`}
-              className="screen-wipe-out absolute inset-0"
-            >
-              <Image
-                src={screens[leaving]}
-                alt=""
-                fill
-                sizes="420px"
-                className="object-cover"
-              />
-            </div>
-          )}
-          <div
-            key={`in-${swap}`}
-            className={`absolute inset-0 ${swap > 0 ? "screen-wipe-in" : ""}`}
-            // The new screen is the last to finish: the old one goes then.
-            onAnimationEnd={(e) => {
-              if (e.target !== e.currentTarget) return;
-              setView((v) => (v.swap === swap ? { ...v, leaving: null } : v));
-            }}
-          >
-            <Image
-              src={screens[index]}
-              alt={`${name} — écran ${index + 1}`}
-              fill
-              sizes="420px"
-              className="object-cover"
-              priority
-            />
-          </div>
+        {/* Cut by a clip-path rather than overflow alone: Chrome lets the
+            tall blur bands' backdrop filter spill out of a rounded overflow
+            clip (over the side screens, below the frame). The clip-path
+            also keeps what they blur to the screens in this frame. */}
+        <div
+          className="absolute inset-0 rounded-[clamp(24px,5vh,48px)] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200"
+          style={{ clipPath: "inset(0 round clamp(24px, 5vh, 48px))" }}
+        >
+          <WipeLayers
+            swap={swap}
+            before={leaving !== null ? screenLayer(leaving) : null}
+            after={screenLayer(index, `${name} — écran ${index + 1}`)}
+            onDone={wipeDone}
+          />
           {/* Progressive blur travelling with the edge, between the old and
               the new screen: stacked bands, the blurrier the narrower,
               centred on it. */}
@@ -365,8 +441,7 @@ function ScreenViewer({
               />
             ))}
         </div>
-        {/* Next and previous already loading, for an instant swap. */}
-        {neighbours.map((src) => (
+        {nearby.map((src) => (
           <Image
             key={src}
             src={src}
@@ -393,6 +468,124 @@ function ScreenViewer({
       )}
     </div>,
     document.body,
+  );
+}
+
+// Fade of the side screens: visible at the top, dying out towards the
+// bottom and its corners.
+const SIDE_FADE =
+  "radial-gradient(130% 100% at 50% 0%, #000 30%, rgb(0 0 0 / 0.5) 60%, transparent 90%)";
+
+// A smaller, faded screen beside the main one, sitting on the same bottom
+// line. Only on wide screens, where there's room for it.
+function SidePreview({
+  side,
+  onClick,
+  label,
+  style,
+  children,
+}: {
+  side: "left" | "right";
+  // None while the side is only wiping its old screen away.
+  onClick?: () => void;
+  label: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      aria-label={label}
+      className={`hidden lg:block absolute bottom-0 h-3/4 aspect-[1287/2796] rounded-[clamp(18px,4vh,36px)] overflow-hidden opacity-40 cursor-pointer disabled:cursor-default transition-opacity duration-300 enabled:hover:opacity-60 ${
+        side === "left" ? "right-full mr-16" : "left-full ml-16"
+      }`}
+      style={{ ...style, maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE }}
+    >
+      {children}
+    </button>
+  );
+}
+
+type Layer = { key: string; node: React.ReactNode } | null;
+
+// A screen and the one it replaces, the old one wiped away and the new one
+// unveiled behind it (on opening, the new one simply shows). The wipe starts
+// after the --wipe-delay set on an ancestor. Layers are keyed by what they
+// show, so the screen on display is the very element that then leaves (its
+// class, and so its animation, changing): a freshly mounted copy would be
+// blank for a few frames, the time to draw its image.
+function WipeLayers({
+  swap,
+  before,
+  after,
+  tilt = "main",
+  onDone,
+}: {
+  swap: number;
+  before: Layer;
+  after: Layer;
+  // The side screens' veil leans the other way.
+  tilt?: "main" | "mirror";
+  // Called when the new screen is fully unveiled.
+  onDone?: () => void;
+}) {
+  const mirror = tilt === "mirror" ? "screen-wipe-mirror" : "";
+  return (
+    <>
+      {before && before.key !== after?.key && (
+        <div key={before.key} className={`screen-wipe-out absolute inset-0 ${mirror}`}>
+          {before.node}
+        </div>
+      )}
+      {after && (
+        <div
+          key={after.key}
+          className={`absolute inset-0 ${swap > 0 ? `screen-wipe-in ${mirror}` : ""}`}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && e.animationName === "screenWipeIn") onDone?.();
+          }}
+        >
+          {after.node}
+        </div>
+      )}
+    </>
+  );
+}
+
+function ScreenImage({ src, alt = "" }: { src: string; alt?: string }) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes="420px"
+      loading="eager"
+      className="object-cover"
+    />
+  );
+}
+
+// Shown on the right of the last screen: going on starts over.
+function BackToStart() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center bg-neutrallight-300 dark:bg-neutraldark-300 text-neutrallight-900 dark:text-white">
+      <svg
+        viewBox="0 0 24 24"
+        width="44"
+        height="44"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </svg>
+    </span>
   );
 }
 
