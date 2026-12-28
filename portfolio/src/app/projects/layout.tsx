@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { CustomCursor } from "@/components/CustomCursor";
 import { ProjectBackdrop } from "@/components/ProjectBackdrop";
 import { TopSettings } from "@/components/TopSettings";
 
@@ -7,6 +8,7 @@ import { TopSettings } from "@/components/TopSettings";
 export default function ProjectsLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <CustomCursor />
       <TopSettings />
       <ProjectBackdrop>{children}</ProjectBackdrop>
     </>

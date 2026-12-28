@@ -83,7 +83,8 @@ export function MechanicCard({
           type="button"
           onClick={() => setOpen(0)}
           aria-label={`Agrandir — ${title}`}
-          className={`group order-2 lg:order-none self-center lg:self-auto shrink-0 h-[460px] lg:h-full relative cursor-zoom-in p-3 rounded-[44px] ${GLASS}`}
+          data-cursor="zoom-in"
+          className={`group order-2 lg:order-none self-center lg:self-auto shrink-0 h-[460px] lg:h-full relative cursor-zoom-in pointer-fine:cursor-none p-3 rounded-[44px] ${GLASS}`}
         >
           <span className="relative block h-full aspect-[1287/2796] rounded-[32px] overflow-hidden shadow-[0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-[opacity,scale] duration-300 group-hover:opacity-85 group-hover:scale-[0.99]">
             <Image src={main} alt={title} fill sizes="260px" className="object-cover" />
@@ -189,7 +190,8 @@ function Thumb({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`relative w-[60px] sm:w-[72px] aspect-[1287/2796] rounded-[11px] overflow-hidden bg-white/5 cursor-zoom-in transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.97] ${
+      data-cursor="zoom-in"
+      className={`relative w-[60px] sm:w-[72px] aspect-[1287/2796] rounded-[11px] overflow-hidden bg-white/5 cursor-zoom-in pointer-fine:cursor-none transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.97] ${
         flat ? "" : "shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.25)]"
       }`}
     >
@@ -332,7 +334,8 @@ function ScreenViewer({
     >
       <div
         // Fully opaque: nothing of the page shows behind the screens.
-        className="absolute inset-0 bg-white dark:bg-black cursor-zoom-out"
+        data-cursor="zoom-out"
+        className="absolute inset-0 bg-white dark:bg-black cursor-zoom-out pointer-fine:cursor-none"
         onClick={close}
         style={appear}
       />
