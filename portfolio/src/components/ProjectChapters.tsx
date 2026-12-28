@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Fragment, ReactNode } from "react";
 import type { ContentSection } from "@/lib/projectContent";
-import { MechanicCard } from "./MechanicScreens";
+import { MechanicCard, ScreensGrid } from "./MechanicScreens";
 
 // Building blocks of a project page below its hero: a column framed by thin
 // borders, cut into chapters (mission, need, design, mechanics, screens),
@@ -259,22 +259,7 @@ export function ScreensChapter({
   return (
     <Chapter>
       <h2 className={`reveal ${h2}`}>{title}</h2>
-      <div className="mt-12 sm:mt-16 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {screens.map((src, i) => (
-          <div
-            key={src}
-            className="reveal relative aspect-[9/19.5] rounded-xl overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200"
-          >
-            <Image
-              src={src}
-              alt={`Écran ${name} ${i + 1}`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 50vw, 220px"
-            />
-          </div>
-        ))}
-      </div>
+      <ScreensGrid screens={screens} name={name} />
     </Chapter>
   );
 }

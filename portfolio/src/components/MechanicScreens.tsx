@@ -173,6 +173,45 @@ export function MechanicCard({
   );
 }
 
+// Every screen of the project in a grid; clicking one opens the viewer,
+// where the arrow keys go through all of them.
+export function ScreensGrid({ screens, name }: { screens: string[]; name: string }) {
+  const [open, setOpen] = useState<number | null>(null);
+
+  return (
+    <>
+      <div className="mt-12 sm:mt-16 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {screens.map((src, i) => (
+          <button
+            key={src}
+            type="button"
+            onClick={() => setOpen(i)}
+            aria-label={`Agrandir l'écran ${name} ${i + 1}`}
+            data-cursor="zoom-in"
+            className="reveal relative aspect-[9/19.5] rounded-xl overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200 cursor-zoom-in pointer-fine:cursor-none transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.98]"
+          >
+            <Image
+              src={src}
+              alt={`Écran ${name} ${i + 1}`}
+              fill
+              className="object-cover"
+              sizes="(max-width: 640px) 50vw, 220px"
+            />
+          </button>
+        ))}
+      </div>
+      {open !== null && (
+        <ScreenViewer
+          screens={screens}
+          name={name}
+          start={open}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </>
+  );
+}
+
 function Thumb({
   children,
   onClick,
