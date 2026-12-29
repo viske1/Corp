@@ -80,24 +80,40 @@ const NESTOR: ContentSection[] = [
 
 const BIIIM: ContentSection[] = [
   {
-    id: "contexte",
-    title: "Le contexte",
-    body: "biiim Solution est le logiciel de gestion de transport édité par Djtal System, éditeur français spécialisé dans l'IA appliquée au transport routier. L'application couvre toute la chaîne d'exploitation : de la commande client — saisie, importée d'un fichier ou captée par un copilote — à la tournée optimisée, suivie en temps réel, jusqu'à la facture. Autour, une plateforme de copilotes IA prend en charge les tâches chronophages : lire les demandes, structurer les commandes sans ressaisie, construire et adapter les tournées, détecter les imprévus.",
+    id: "mission",
+    title: "La mission",
+    body: "biiim Solution est le logiciel de gestion de transport édité par Djtal System, éditeur français spécialisé dans l'IA appliquée au transport routier. L'application couvre toute la chaîne d'exploitation : de la commande client — saisie, importée d'un fichier ou captée par un copilote — à la tournée optimisée, suivie en temps réel, jusqu'à la facture. Autour, une plateforme de copilotes IA prend en charge les tâches chronophages : lire les demandes, structurer les commandes sans ressaisie, construire et adapter les tournées, détecter les imprévus.\n\nJ'ai principalement conçu et développé trois parties de l'application — le dashboard, la map et la gestion des copilotes IA — et contribué au calendrier du jour et au planning hebdomadaire. Le front est en Vue 3 et Tailwind, avec Chart.js pour les graphiques et Google Maps pour la carte.",
   },
   {
-    id: "utilisateur",
-    title: "L'utilisateur cible",
-    body: "L'exploitant et le dispatcher d'une entreprise de transport. Il arrive le matin, détecte les anomalies avant de lancer la journée — adresses à corriger, étapes non planifiées — puis arbitre en continu les imprévus : une panne, un retard, un client urgent. Il a besoin de densité d'information sans perdre le fil, et d'agir là où il regarde plutôt que dans un formulaire. Côté Djtal System, l'équipe produit suit de son côté le déploiement et la santé des copilotes chez chaque transporteur.",
+    id: "besoin",
+    title: "Le besoin",
+    points: [
+      {
+        title: "Préparer la journée",
+        body: "L'exploitant et le dispatcher d'une entreprise de transport arrivent le matin et détectent les anomalies avant de lancer la journée — adresses à corriger, étapes non planifiées.",
+      },
+      {
+        title: "Arbitrer les imprévus",
+        body: "Puis ils arbitrent en continu les imprévus : une panne, un retard, un client urgent.",
+      },
+      {
+        title: "De la densité, sans perdre le fil",
+        body: "Ils ont besoin de densité d'information sans perdre le fil, et d'agir là où ils regardent plutôt que dans un formulaire.",
+      },
+      {
+        title: "Piloter les copilotes",
+        body: "Côté Djtal System, l'équipe produit suit de son côté le déploiement et la santé des copilotes chez chaque transporteur.",
+      },
+    ],
   },
   {
-    id: "role",
-    title: "Mon rôle",
-    body: "J'ai principalement conçu et développé trois parties de l'application — le dashboard, la map et la gestion des copilotes IA — et contribué au calendrier du jour et au planning hebdomadaire. Le front est en Vue 3 et Tailwind, avec Chart.js pour les graphiques et Google Maps pour la carte.",
+    id: "conception",
+    title: "Conception",
+    body: "Page d'accueil de l'application, le tableau de bord condense l'activité du jour : commandes importées, tournées actives, étapes hors tournée, adresses à corriger, statut des commandes, conducteurs disponibles, maintenances à venir. Je l'ai refondu en une grille de widgets que chaque exploitant compose selon son métier.\n\nLa vue d'exploitation temps réel. Sur une carte sombre, toutes les tournées du jour : itinéraires, étapes réalisées et à venir, position des conducteurs et étapes encore non affectées. C'est l'écran que le dispatcher garde ouvert toute la journée.\n\nDjtal System déploie chez chaque transporteur des copilotes IA — import de grilles tarifaires, cotation, enrichissement de documents, copilote d'exploitation… J'ai conçu dans le back-office l'écran qui permet de les piloter : versions, déploiements, sociétés clientes et santé en production.",
   },
   {
-    id: "dashboard",
-    title: "Le dashboard personnalisable",
-    body: "Page d'accueil de l'application, le tableau de bord condense l'activité du jour : commandes importées, tournées actives, étapes hors tournée, adresses à corriger, statut des commandes, conducteurs disponibles, maintenances à venir. Je l'ai refondu en une grille de widgets que chaque exploitant compose selon son métier.",
+    id: "mecaniques",
+    title: "Mécaniques & résultats",
     points: [
       {
         title: "Des vues enregistrées",
@@ -111,13 +127,6 @@ const BIIIM: ContentSection[] = [
         title: "Des graphiques adaptables",
         body: "Chaque widget chiffré peut changer de représentation : barres empilées, histogramme, barres horizontales, courbe ou aires.",
       },
-    ],
-  },
-  {
-    id: "map",
-    title: "La map — LIVE, tournées du jour",
-    body: "La vue d'exploitation temps réel. Sur une carte sombre, toutes les tournées du jour : itinéraires, étapes réalisées et à venir, position des conducteurs et étapes encore non affectées. C'est l'écran que le dispatcher garde ouvert toute la journée.",
-    points: [
       {
         title: "Quatre zones autour de la carte",
         body: "Un bandeau récapitulatif (tournées, durée, distance, progression globale), un bandeau conducteurs & filtres (tags, conducteurs, péage), une barre de pastilles pour sélectionner une tournée d'un geste, et des panneaux latéraux qui s'ouvrent côte à côte. Chaque bandeau se replie pour rendre la carte à l'exploitant.",
@@ -130,13 +139,6 @@ const BIIIM: ContentSection[] = [
         title: "Une carte qui répond",
         body: "Survoler un tracé affiche le conducteur et sa progression ; un clic ouvre son panneau. Les marqueurs donnent l'étape et l'adresse au survol, puis le créneau et le nombre de colis au clic. La modale des colis permet de corriger les dimensions, avec l'ancienne valeur rappelée et rien d'appliqué avant la sauvegarde.",
       },
-    ],
-  },
-  {
-    id: "copilotes",
-    title: "La gestion des copilotes IA",
-    body: "Djtal System déploie chez chaque transporteur des copilotes IA — import de grilles tarifaires, cotation, enrichissement de documents, copilote d'exploitation… J'ai conçu dans le back-office l'écran qui permet de les piloter : versions, déploiements, sociétés clientes et santé en production.",
-    points: [
       {
         title: "Catalogue & versions",
         body: "Les copilotes sont regroupés par famille, génériques ou spécifiques à un client. Chaque version suit un pipeline Dev → Preprod → Demo → App : une étape se promeut quand la précédente est validée, et l'état de la promotion (en cours, promu) reste visible sur la ligne. Un panneau latéral donne le changelog, les environnements, l'URL du LLM, le token et la configuration JSON.",
@@ -169,18 +171,40 @@ const BIIIM: ContentSection[] = [
 
 const RAPIDTRIGGER: ContentSection[] = [
   {
-    id: "besoin",
-    title: "Le besoin",
-    body: "Sur macOS, les raccourcis sont éparpillés entre les Réglages système, chaque application et les outils d'automatisation. Impossible de savoir d'un coup d'œil ce qui est assigné, ce qui a été changé, ni ce qui entre en conflit. On finit par oublier les raccourcis qu'on a soi-même créés, ou par en écraser un sans le savoir. RapidTrigger rassemble tout dans un centre de contrôle unique, et rend la création d'un raccourci aussi immédiate que son usage.",
-  },
-  {
-    id: "utilisateur",
-    title: "L'utilisateur cible",
+    id: "mission",
+    title: "La mission",
     body: "Les utilisateurs intensifs du Mac — développeurs, designers, monteurs — qui vivent au clavier et accumulent des dizaines de raccourcis d'une application à l'autre. Ils veulent lancer une app, ouvrir un dossier ou exécuter un script sans toucher la souris, et garder la maîtrise de ce qu'ils ont configuré.",
   },
   {
+    id: "besoin",
+    title: "Le besoin",
+    points: [
+      {
+        title: "Des raccourcis éparpillés",
+        body: "Sur macOS, les raccourcis sont éparpillés entre les Réglages système, chaque application et les outils d'automatisation.",
+      },
+      {
+        title: "Rien de lisible",
+        body: "Impossible de savoir d'un coup d'œil ce qui est assigné, ce qui a été changé, ni ce qui entre en conflit.",
+      },
+      {
+        title: "Des raccourcis oubliés",
+        body: "On finit par oublier les raccourcis qu'on a soi-même créés, ou par en écraser un sans le savoir.",
+      },
+      {
+        title: "Un centre de contrôle unique",
+        body: "RapidTrigger rassemble tout dans un centre de contrôle unique, et rend la création d'un raccourci aussi immédiate que son usage.",
+      },
+    ],
+  },
+  {
+    id: "conception",
+    title: "Conception",
+    body: "Une interface qui prolonge macOS plutôt que de s'y superposer : menus à la manière du système, touches dessinées comme celles du clavier Mac, blocs en relief et bordures en dégradé. Le relief des touches vient de trois couches CSS plutôt que d'une transformation 3D, ce qui garde le rendu net. Thème clair ou sombre, selon le système.\n\nPour tester le concept sans rien installer, la démo met en scène un bureau macOS — barre de menu, dock, menus — en React, Vite et TypeScript, avec la configuration conservée dans le navigateur. Elle a ses limites : la page ne capte les combinaisons que pendant la saisie et n'exécute aucune action, et certaines combinaisons comme ⌘ Espace ou ⌘ Tab sont interceptées par macOS avant le navigateur. L'exécution réelle relève de l'application native.",
+  },
+  {
     id: "mecaniques",
-    title: "Les mécaniques clés",
+    title: "Mécaniques & résultats",
     points: [
       {
         title: "Créer depuis le menu, avec ⌘",
@@ -207,16 +231,6 @@ const RAPIDTRIGGER: ContentSection[] = [
         body: "Plusieurs jeux nommés cohabitent — travail, montage, présentation — et se dupliquent ou se partagent en JSON. À l'import, on choisit d'ajouter un jeu ou de remplacer le sien.",
       },
     ],
-  },
-  {
-    id: "demo",
-    title: "Une démo dans le navigateur",
-    body: "Pour tester le concept sans rien installer, la démo met en scène un bureau macOS — barre de menu, dock, menus — en React, Vite et TypeScript, avec la configuration conservée dans le navigateur. Elle a ses limites : la page ne capte les combinaisons que pendant la saisie et n'exécute aucune action, et certaines combinaisons comme ⌘ Espace ou ⌘ Tab sont interceptées par macOS avant le navigateur. L'exécution réelle relève de l'application native.",
-  },
-  {
-    id: "identite",
-    title: "Identité & direction visuelle",
-    body: "Une interface qui prolonge macOS plutôt que de s'y superposer : menus à la manière du système, touches dessinées comme celles du clavier Mac, blocs en relief et bordures en dégradé. Le relief des touches vient de trois couches CSS plutôt que d'une transformation 3D, ce qui garde le rendu net. Thème clair ou sombre, selon le système.",
   },
 ];
 

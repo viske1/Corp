@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Fragment, ReactNode } from "react";
 import type { ContentSection } from "@/lib/projectContent";
-import { MechanicCard, ScreensGrid } from "./MechanicScreens";
+import { MechanicCard, ScreensGrid, type ScreenFormat } from "./MechanicScreens";
 
 // Building blocks of a project page below its hero: a column framed by thin
 // borders, cut into chapters (mission, need, design, mechanics, screens),
@@ -48,7 +48,7 @@ export function TextChapter({ section }: { section: ContentSection }) {
     <Chapter>
       <h2 className={`reveal ${h2}`}>{section.title}</h2>
       {section.body && (
-        <p className={`reveal mt-12 sm:mt-16 max-w-[720px] ${text}`}>
+        <p className={`reveal mt-12 sm:mt-16 max-w-[720px] whitespace-pre-line ${text}`}>
           {section.body}
         </p>
       )}
@@ -132,24 +132,26 @@ export function ConceptionChapter({
     <Chapter>
       <h2 className={`reveal ${h2}`}>{section.title}</h2>
       {section.body && (
-        <p className={`reveal mt-12 sm:mt-16 max-w-[720px] ${text}`}>
+        <p className={`reveal mt-12 sm:mt-16 max-w-[720px] whitespace-pre-line ${text}`}>
           {section.body}
         </p>
       )}
-      <div className="mt-16 flex flex-col gap-16">
-        {images.map((img) => (
-          <Image
-            key={img.src}
-            src={img.src}
-            alt={img.alt}
-            width={img.width}
-            height={img.height}
-            sizes="(max-width: 1104px) 100vw, 896px"
-            className="reveal w-full h-auto"
-            style={img.fade ? { maskImage: IMAGE_FADE } : undefined}
-          />
-        ))}
-      </div>
+      {images.length > 0 && (
+        <div className="mt-16 flex flex-col gap-16">
+          {images.map((img) => (
+            <Image
+              key={img.src}
+              src={img.src}
+              alt={img.alt}
+              width={img.width}
+              height={img.height}
+              sizes="(max-width: 1104px) 100vw, 896px"
+              className="reveal w-full h-auto"
+              style={img.fade ? { maskImage: IMAGE_FADE } : undefined}
+            />
+          ))}
+        </div>
+      )}
     </Chapter>
   );
 }
@@ -209,16 +211,19 @@ function FocusMechanic({ focus }: { focus: MechanicFocus }) {
 export function MechanicsChapter({
   section,
   media,
-  focuses,
+  focuses = [],
   background,
+  format,
 }: {
   section: ContentSection;
   // Screens of each mechanic, in the order of the section's points.
   media: MechanicMedia[];
   // Images put after every two mechanics, in order.
-  focuses: MechanicFocus[];
+  focuses?: MechanicFocus[];
   // The project's image, behind each card.
   background: string;
+  // Phone screens (portrait) or desktop ones (landscape).
+  format?: ScreenFormat;
 }) {
   const points = section.points ?? [];
 
@@ -236,6 +241,7 @@ export function MechanicsChapter({
                 screens={media[i]?.screens ?? []}
                 background={background}
                 reverse={i % 2 === 1}
+                format={format}
               />
               {focus && <FocusMechanic focus={focus} />}
             </Fragment>
@@ -251,15 +257,17 @@ export function ScreensChapter({
   title = "Écrans",
   screens,
   name,
+  format,
 }: {
   title?: string;
   screens: string[];
   name: string;
+  format?: ScreenFormat;
 }) {
   return (
     <Chapter>
       <h2 className={`reveal ${h2}`}>{title}</h2>
-      <ScreensGrid screens={screens} name={name} />
+      <ScreensGrid screens={screens} name={name} format={format} />
     </Chapter>
   );
 }

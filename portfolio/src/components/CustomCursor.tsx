@@ -82,8 +82,20 @@ export function CustomCursor() {
       // with the pointer as closely as possible.
       const arrow = arrowRef.current;
       if (arrow) arrow.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      update(e.target as Element | null);
+    };
 
-      const el = e.target as Element | null;
+    // What's under the pointer can change without it moving (a click or a
+    // key opening or closing the viewer): look again once the page has
+    // updated, as long as the pointer is over the page.
+    let seen = false;
+    const recheck = () =>
+      setTimeout(() => {
+        if (seen) update(document.elementFromPoint(target.x, target.y));
+      }, 60);
+
+    const update = (el: Element | null) => {
+      seen = true;
       const over = el?.closest?.("[data-cursor]")?.getAttribute("data-cursor") as
         | ZoomKind
         | null
@@ -104,15 +116,20 @@ export function CustomCursor() {
     // Out of the window the system cursor takes over.
     const onLeave = () => {
       zooming = false;
+      seen = false;
       setKind(null);
     };
 
     window.addEventListener("pointermove", onMove);
+    window.addEventListener("click", recheck);
+    window.addEventListener("keyup", recheck);
     root.addEventListener("pointerleave", onLeave);
     frame = requestAnimationFrame(tick);
     return () => {
       root.classList.remove("custom-cursor");
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("click", recheck);
+      window.removeEventListener("keyup", recheck);
       root.removeEventListener("pointerleave", onLeave);
       cancelAnimationFrame(frame);
     };

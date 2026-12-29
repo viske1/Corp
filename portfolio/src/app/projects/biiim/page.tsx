@@ -1,86 +1,47 @@
 import {
+  Chapters,
+  ConceptionChapter,
+  MechanicsChapter,
+  NeedsChapter,
   PageContent,
   ProjectHero,
-  ProjectGallery,
-  ProjectSection,
-    type Shot,
+  ScreensChapter,
+  TextChapter,
+  type MechanicMedia,
 } from "@/components";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
 
-const shot = (folder: string, n: number, caption: string, contain = false) => ({
-  src: `/biiim_solution/${folder}/${folder}-${String(n).padStart(2, "0")}.png`,
-  caption,
-  contain,
-});
+const shot = (folder: string, n: number) =>
+  `/biiim_solution/${folder}/${folder}-${String(n).padStart(2, "0")}.png`;
+const shots = (folder: string, ns: number[]) => ns.map((n) => shot(folder, n));
 
-// Screenshots shown under the matching written section.
-const SHOTS: Record<string, Shot[]> = {
-  dashboard: [
-    shot("copilot", 35, "Sélecteur de vues du dashboard"),
-    shot("dashboard", 2, "Actions sur une vue : dupliquer, modifier, supprimer"),
-    shot("dashboard", 1, "Création d'une nouvelle vue"),
-    shot("dashboard", 3, "Mode personnalisation"),
-    shot("dashboard", 4, "Choix du type de graphique"),
-    shot("dashboard", 5, "Réorganisation des widgets"),
-    shot("dashboard", 6, "Masquer un widget"),
-    shot("dashboard", 7, "Bibliothèque des widgets disponibles"),
-    shot("dashboard", 8, "Réinitialisation du dashboard"),
-    shot("dashboard", 9, "Dashboard enregistré"),
-  ],
-  map: [
-    shot("map", 3, "Tournées du jour et cartes conducteurs"),
-    shot("map", 1, "Live du jour, sans tournée"),
-    shot("map", 2, "Bandeaux repliés"),
-    shot("map", 4, "Panneaux latéraux et info-bulle d'un tracé"),
-    shot("map", 5, "Panneaux de tournée côte à côte"),
-    shot("map", 6, "Actions d'une tournée"),
-    shot("map", 7, "Info-bulle d'un marqueur au clic"),
-    shot("map", 8, "Étape dépliée : colis et remplissage"),
-    shot("map", 9, "Détail des colis d'une étape"),
-    shot("map", 10, "Colis marqué pour suppression"),
-    shot("map", 11, "Colis modifié"),
-    shot("map", 12, "Actions depuis une carte conducteur"),
-    shot("map", 13, "Charge du véhicule"),
-    shot("map", 14, "Tournée sélectionnée"),
-    shot("map", 15, "Filtre par conducteur"),
-  ],
-  copilotes: [
-    shot("copilot", 6, "Catalogue : versions et pipeline de déploiement"),
-    shot("copilot", 1, "Filtre par société"),
-    shot("copilot", 2, "Créer ou importer un copilote"),
-    shot("copilot", 3, "Filtre générique / spécifique"),
-    shot("copilot", 4, "Nouvelle version, classique ou bêta"),
-    shot("copilot", 5, "Étape de déploiement validée"),
-    shot("copilot", 7, "Historique des versions"),
-    shot("copilot", 8, "Sociétés d'une version"),
-    shot("copilot", 9, "Actions sur une version"),
-    shot("copilot", 10, "Promotion en cours", true),
-    shot("copilot", 11, "Promotion terminée", true),
-    shot("copilot", 12, "Dupliquer un copilote"),
-    shot("copilot", 13, "Panneau de version : changelog et configuration"),
-    shot("copilot", 14, "Promotion bloquée par une étape précédente"),
-    shot("copilot", 15, "Version déployée en production"),
-    shot("copilot", 16, "Sociétés de la version"),
-    shot("copilot", 17, "Changer la version d'une société"),
-    shot("copilot", 18, "Ajouter des sociétés"),
-    shot("copilot", 19, "Activation par société"),
-    shot("copilot", 20, "Appels du jour"),
-    shot("copilot", 21, "Copilote désactivé"),
-    shot("copilot", 22, "Ajouter un copilote à une société"),
-    shot("copilot", 23, "Activation de plusieurs copilotes"),
-    shot("copilot", 24, "Utilisation & santé"),
-    shot("copilot", 25, "Choix de la version suivie"),
-    shot("copilot", 26, "Temps de réponse par société"),
-    shot("copilot", 27, "Nombre d'appels par société"),
-    shot("copilot", 28, "Santé d'un appel"),
-    shot("copilot", 29, "Tri par dernier appel"),
-    shot("copilot", 30, "Détail par société"),
-    shot("copilot", 31, "Appels sur 14 jours, toutes sociétés"),
-    shot("copilot", 32, "Appels d'une société"),
-    shot("copilot", 33, "Société en baisse d'usage"),
-    shot("copilot", 34, "Comparaison au survol"),
-  ],
-};
+const section = (id: string) =>
+  PROJECT_CONTENT.biiim.find((s) => s.id === id)!;
+
+// Screens of each mechanic, in the order of its points: the dashboard's
+// three, the map's three, then the copilots' three.
+const MECHANIC_MEDIA: MechanicMedia[] = [
+  { screens: [shot("copilot", 35), ...shots("dashboard", [2, 1, 9])] },
+  { screens: shots("dashboard", [3, 5, 6, 7, 8]) },
+  { screens: shots("dashboard", [4]) },
+  { screens: shots("map", [3, 1, 2, 15, 14]) },
+  { screens: shots("map", [5, 6, 8, 9, 10, 11, 13]) },
+  { screens: shots("map", [4, 7, 12]) },
+  { screens: shots("copilot", [6, 2, 3, 4, 5, 7, 9, 12, 13, 14, 15]) },
+  { screens: shots("copilot", [8, 1, 16, 17, 18, 19, 20, 21, 22, 23]) },
+  { screens: shots("copilot", [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]) },
+];
+
+// Every full screen of the project (the two small zoomed crops of the
+// copilots, 10 and 11, are left out).
+const SCREENS = [
+  ...shots("dashboard", [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+  ...shots("map", Array.from({ length: 15 }, (_, i) => i + 1)),
+  ...shots(
+    "copilot",
+    Array.from({ length: 35 }, (_, i) => i + 1).filter((n) => n !== 10 && n !== 11),
+  ),
+];
 
 export default function BiiimProject() {
   return (
@@ -91,19 +52,25 @@ export default function BiiimProject() {
         title="biiim Solution — le TMS des transporteurs routiers, augmenté par l’IA."
       />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
         <p className="reveal font-sans font-medium text-[16px] leading-[1.6] tracking-[-0.3px] text-neutrallight-700 dark:text-neutraldark-600">
           {"Commandes, tournées, conducteurs, véhicules et facturation dans une seule application, avec des copilotes IA activés métier par métier. Vos équipes décident, l’IA exécute."}
         </p>
-
-        {PROJECT_CONTENT.biiim.map((section) => (
-          <ProjectSection key={section.id} section={section}>
-            {SHOTS[section.id] && (
-              <ProjectGallery shots={SHOTS[section.id]} name={section.title} />
-            )}
-          </ProjectSection>
-        ))}
       </div>
+
+      <Chapters>
+        <TextChapter section={section("mission")} />
+        <NeedsChapter section={section("besoin")} />
+        <ConceptionChapter section={section("conception")} images={[]} />
+        <MechanicsChapter
+          section={section("mecaniques")}
+          media={MECHANIC_MEDIA}
+          background="/img/bg_app_biiim.jpg"
+          format="landscape"
+        />
+        <NeedsChapter section={section("contributions")} />
+        <ScreensChapter screens={SCREENS} name="biiim Solution" format="landscape" />
+      </Chapters>
     </PageContent>
   );
 }

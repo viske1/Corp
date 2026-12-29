@@ -1,34 +1,32 @@
 import {
+  Chapters,
+  ConceptionChapter,
+  MechanicsChapter,
+  NeedsChapter,
   PageContent,
   ProjectHero,
-  ProjectGallery,
-  ProjectSection,
-    type Shot,
+  ScreensChapter,
+  TextChapter,
+  type MechanicMedia,
 } from "@/components";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
 
-const shot = (n: number, caption: string): Shot => ({
-  src: `/rapidTrigger/rapidtrigger-${String(n).padStart(2, "0")}.png`,
-  caption,
-});
+const shot = (n: number) => `/rapidTrigger/rapidtrigger-${String(n).padStart(2, "0")}.png`;
 
-// Screenshots shown under the matching written section.
-const SHOTS: Record<string, Shot[]> = {
-  mecaniques: [
-    shot(8, "Liste des raccourcis et rappel des combinaisons en ⌘"),
-    shot(2, "Menu de l'application et panneau des raccourcis disponibles"),
-    shot(3, "⌘ au survol : créer un raccourci sur une entrée libre"),
-    shot(4, "⌘ au survol : modifier un raccourci existant"),
-    shot(5, "Nouveau raccourci : le conseiller montre ce qui est pris"),
-    shot(6, "Combinaison libre, illuminée sur le clavier"),
-    shot(7, "Confirmation avant d'abandonner la saisie"),
-    shot(9, "Raccourcis non assignés, export et import"),
-    shot(10, "Sélecteur des jeux de raccourcis"),
-    shot(12, "Dupliquer, renommer ou supprimer un jeu"),
-    shot(11, "Création d'un nouveau jeu"),
-  ],
-  demo: [shot(1, "Le bureau macOS de la démo, dans le navigateur")],
-};
+const section = (id: string) =>
+  PROJECT_CONTENT.rapidtrigger.find((s) => s.id === id)!;
+
+// Screens of each mechanic, in the order of its points.
+const MECHANIC_MEDIA: MechanicMedia[] = [
+  { screens: [3, 4, 2].map(shot) },
+  { screens: [8].map(shot) },
+  { screens: [5, 7].map(shot) },
+  { screens: [6].map(shot) },
+  { screens: [9].map(shot) },
+  { screens: [10, 12, 11].map(shot) },
+];
+
+const SCREENS = Array.from({ length: 12 }, (_, i) => shot(i + 1));
 
 export default function RapidTriggerProject() {
   return (
@@ -39,19 +37,24 @@ export default function RapidTriggerProject() {
         title="RapidTrigger — tous les raccourcis du Mac, au même endroit."
       />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
         <p className="reveal font-sans font-medium text-[16px] leading-[1.6] tracking-[-0.3px] text-neutrallight-700 dark:text-neutraldark-600">
           {"Voir, créer, modifier et auditer chaque raccourci clavier — apps, dossiers, fichiers, URLs, scripts, système — sans fouiller les réglages de chaque application."}
         </p>
-
-        {PROJECT_CONTENT.rapidtrigger.map((section) => (
-          <ProjectSection key={section.id} section={section}>
-            {SHOTS[section.id] && (
-              <ProjectGallery shots={SHOTS[section.id]} name={section.title} />
-            )}
-          </ProjectSection>
-        ))}
       </div>
+
+      <Chapters>
+        <TextChapter section={section("mission")} />
+        <NeedsChapter section={section("besoin")} />
+        <ConceptionChapter section={section("conception")} images={[]} />
+        <MechanicsChapter
+          section={section("mecaniques")}
+          media={MECHANIC_MEDIA}
+          background="/img/bg_app_rapidtrigger.jpg"
+          format="landscape"
+        />
+        <ScreensChapter screens={SCREENS} name="RapidTrigger" format="landscape" />
+      </Chapters>
     </PageContent>
   );
 }

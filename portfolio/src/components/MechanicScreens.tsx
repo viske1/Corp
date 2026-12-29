@@ -18,6 +18,13 @@ const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 const GLASS =
   "bg-white/[0.26] shadow-[inset_0_0_2.9px_rgba(255,255,255,0.3)] backdrop-blur-[4px]";
 
+// Screens are phone captures (portrait) or desktop ones (landscape).
+export type ScreenFormat = "portrait" | "landscape";
+const ASPECT: Record<ScreenFormat, string> = {
+  portrait: "aspect-[1287/2796]",
+  landscape: "aspect-[3456/1914]",
+};
+
 // One mechanic in a card on the project's image: its main screen big, with
 // a drop shadow, on one side; on the other its title and text, and the
 // other screens at the bottom, against the big one. Clicking any screen
@@ -28,6 +35,7 @@ export function MechanicCard({
   screens,
   background,
   reverse = false,
+  format = "portrait",
 }: {
   title: string;
   body?: string;
@@ -36,7 +44,9 @@ export function MechanicCard({
   background: string;
   // Big screen on the right instead of the left.
   reverse?: boolean;
+  format?: ScreenFormat;
 }) {
+  const landscape = format === "landscape";
   const [open, setOpen] = useState<number | null>(null);
   const [main, ...rest] = screens;
   const thumbs = rest.slice(0, MAX_THUMBS);
@@ -75,25 +85,41 @@ export function MechanicCard({
       </div>
 
       <div
-        className={`flex flex-col gap-10 p-8 sm:p-12 lg:h-[640px] lg:p-14 lg:gap-8 ${
-          reverse ? "lg:flex-row-reverse" : "lg:flex-row"
-        }`}
+        // A phone screen takes the card's full height; a desktop one, half
+        // its width, centred in a lower card.
+        className={`flex flex-col gap-10 p-8 sm:p-12 lg:p-14 lg:gap-8 ${
+          landscape ? "lg:h-[520px]" : "lg:h-[640px]"
+        } ${reverse ? "lg:flex-row-reverse" : "lg:flex-row"}`}
       >
         <button
           type="button"
           onClick={() => setOpen(0)}
           aria-label={`Agrandir — ${title}`}
           data-cursor="zoom-in"
-          className={`group order-2 lg:order-none self-center lg:self-auto shrink-0 h-[460px] lg:h-full relative cursor-zoom-in pointer-fine:cursor-none p-3 rounded-[44px] ${GLASS}`}
+          className={`group order-2 lg:order-none shrink-0 relative cursor-zoom-in pointer-fine:cursor-none p-3 ${GLASS} ${
+            landscape
+              ? "w-full lg:w-1/2 self-center rounded-[28px]"
+              : "h-[460px] lg:h-full self-center lg:self-auto rounded-[44px]"
+          }`}
         >
-          <span className="relative block h-full aspect-[1287/2796] rounded-[32px] overflow-hidden shadow-[0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-[opacity,scale] duration-300 group-hover:opacity-85 group-hover:scale-[0.99]">
-            <Image src={main} alt={title} fill sizes="260px" className="object-cover" />
+          <span
+            className={`relative block overflow-hidden shadow-[0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-[opacity,scale] duration-300 group-hover:opacity-85 group-hover:scale-[0.99] ${ASPECT[format]} ${
+              landscape ? "w-full rounded-[16px]" : "h-full rounded-[32px]"
+            }`}
+          >
+            <Image
+              src={main}
+              alt={title}
+              fill
+              sizes={landscape ? "(max-width: 1024px) 100vw, 480px" : "260px"}
+              className="object-cover"
+            />
           </span>
           {/* Outer ring, drawn on hover: a thin border fading from white to
               grey, coming in with a blur, a fade and a slight scale up. */}
           <span
             aria-hidden
-            className="pointer-events-none absolute -inset-3 rounded-[56px] p-px opacity-0 scale-[0.96] blur-[4px] transition-[opacity,scale,filter] duration-300 group-hover:opacity-100 group-hover:scale-100 group-hover:blur-none"
+            className={`pointer-events-none absolute -inset-3 ${landscape ? "rounded-[40px]" : "rounded-[56px]"} p-px opacity-0 scale-[0.96] blur-[4px] transition-[opacity,scale,filter] duration-300 group-hover:opacity-100 group-hover:scale-100 group-hover:blur-none`}
             style={{
               background:
                 "linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(153 153 153 / 0.12))",
@@ -129,13 +155,19 @@ export function MechanicCard({
           {thumbs.length > 0 && (
             <div className={`order-3 lg:order-none self-center lg:self-auto flex gap-4 p-5 rounded-[31px] ${GLASS}`}>
               {thumbs.map((src, i) => (
-                <Thumb key={src} onClick={() => setOpen(i + 1)} label={`Écran ${i + 2}`}>
-                  <Image src={src} alt="" fill sizes="72px" className="object-cover" />
+                <Thumb
+                  key={src}
+                  format={format}
+                  onClick={() => setOpen(i + 1)}
+                  label={`Écran ${i + 2}`}
+                >
+                  <Image src={src} alt="" fill sizes="88px" className="object-cover" />
                 </Thumb>
               ))}
               {more && (
                 <Thumb
                   flat
+                  format={format}
                   onClick={() => setOpen(MAX_THUMBS + 1)}
                   label={`${rest.length - MAX_THUMBS} écrans de plus`}
                 >
@@ -166,6 +198,7 @@ export function MechanicCard({
           screens={screens}
           name={title}
           start={open}
+          format={format}
           onClose={() => setOpen(null)}
         />
       )}
@@ -175,12 +208,25 @@ export function MechanicCard({
 
 // Every screen of the project in a grid; clicking one opens the viewer,
 // where the arrow keys go through all of them.
-export function ScreensGrid({ screens, name }: { screens: string[]; name: string }) {
+export function ScreensGrid({
+  screens,
+  name,
+  format = "portrait",
+}: {
+  screens: string[];
+  name: string;
+  format?: ScreenFormat;
+}) {
   const [open, setOpen] = useState<number | null>(null);
+  const landscape = format === "landscape";
 
   return (
     <>
-      <div className="mt-12 sm:mt-16 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div
+        className={`mt-12 sm:mt-16 grid gap-3 ${
+          landscape ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-4"
+        }`}
+      >
         {screens.map((src, i) => (
           <button
             key={src}
@@ -188,14 +234,18 @@ export function ScreensGrid({ screens, name }: { screens: string[]; name: string
             onClick={() => setOpen(i)}
             aria-label={`Agrandir l'écran ${name} ${i + 1}`}
             data-cursor="zoom-in"
-            className="reveal relative aspect-[9/19.5] rounded-xl overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200 cursor-zoom-in pointer-fine:cursor-none transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.98]"
+            className={`reveal relative ${ASPECT[format]} ${landscape ? "rounded-lg" : "rounded-xl"} overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200 cursor-zoom-in pointer-fine:cursor-none transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.98]`}
           >
             <Image
               src={src}
               alt={`Écran ${name} ${i + 1}`}
               fill
               className="object-cover"
-              sizes="(max-width: 640px) 50vw, 220px"
+              sizes={
+                landscape
+                  ? "(max-width: 640px) 100vw, 450px"
+                  : "(max-width: 640px) 50vw, 220px"
+              }
             />
           </button>
         ))}
@@ -205,6 +255,7 @@ export function ScreensGrid({ screens, name }: { screens: string[]; name: string
           screens={screens}
           name={name}
           start={open}
+          format={format}
           onClose={() => setOpen(null)}
         />
       )}
@@ -217,12 +268,14 @@ function Thumb({
   onClick,
   label,
   flat = false,
+  format,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   label: string;
   // No drop shadow (the "more screens" card).
   flat?: boolean;
+  format: ScreenFormat;
 }) {
   return (
     <button
@@ -230,7 +283,9 @@ function Thumb({
       onClick={onClick}
       aria-label={label}
       data-cursor="zoom-in"
-      className={`relative w-[60px] sm:w-[72px] aspect-[1287/2796] rounded-[11px] overflow-hidden bg-white/5 cursor-zoom-in pointer-fine:cursor-none transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.97] ${
+      className={`relative ${ASPECT[format]} ${
+        format === "landscape" ? "w-[64px] sm:w-[84px]" : "w-[60px] sm:w-[72px]"
+      } rounded-[11px] overflow-hidden bg-white/5 cursor-zoom-in pointer-fine:cursor-none transition-[opacity,scale] duration-200 hover:opacity-85 hover:scale-[0.97] ${
         flat ? "" : "shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.25)]"
       }`}
     >
@@ -257,13 +312,19 @@ function ScreenViewer({
   screens,
   name,
   start,
+  format,
   onClose,
 }: {
   screens: string[];
   name: string;
   start: number;
+  format: ScreenFormat;
   onClose: () => void;
 }) {
+  const landscape = format === "landscape";
+  // One size for every copy of a screen (main, sides, preloads), so each is
+  // fetched only once.
+  const imageSizes = landscape ? "(max-width: 1440px) 90vw, 1280px" : "420px";
   // The screen shown, and the one it replaces while the wipes play (none
   // on opening); `swap` counts the moves, to restart the wipes on each, and
   // `dir` is the way of the last one.
@@ -356,7 +417,7 @@ function ScreenViewer({
   // to the start.
   const screenLayer = (i: number, alt?: string): Layer => ({
     key: screens[i],
-    node: <ScreenImage src={screens[i]} alt={alt} />,
+    node: <ScreenImage src={screens[i]} alt={alt} sizes={imageSizes} />,
   });
   const leftOf = (i: number): Layer => (i > 0 ? screenLayer(i - 1) : null);
   const rightOf = (i: number): Layer =>
@@ -380,8 +441,15 @@ function ScreenViewer({
       />
 
       <div
-        className="relative h-[calc(min(86vh,880px)-80px)] aspect-[1287/2796] max-w-[calc(100vw-96px)]"
+        // A phone screen is sized by the window's height; a desktop one by
+        // its width, as long as it fits the height too.
+        className={`relative ${ASPECT[format]} ${
+          landscape ? "" : "h-[calc(min(86vh,880px)-80px)] max-w-[calc(100vw-96px)]"
+        }`}
         style={{
+          ...(landscape && {
+            width: "min(calc(100vw - 160px), 1280px, calc((100vh - 200px) * 1.806))",
+          }),
           ...wipeDelay("main"),
           opacity: shown ? 1 : 0,
           transform: shown ? "scale(1)" : "scale(0.96)",
@@ -389,8 +457,9 @@ function ScreenViewer({
         }}
       >
         {/* The screens on either side change with the same wipe as the main
-            one, tilted the other way and without its blur. */}
-        {screens.length > 1 && (leftOf(index) || (leaving !== null && leftOf(leaving))) && (
+            one, tilted the other way and without its blur. Phone screens
+            only: a desktop one leaves no room beside it. */}
+        {!landscape && screens.length > 1 && (leftOf(index) || (leaving !== null && leftOf(leaving))) && (
           <SidePreview
             side="left"
             onClick={index > 0 ? () => go(-1) : undefined}
@@ -405,7 +474,7 @@ function ScreenViewer({
             />
           </SidePreview>
         )}
-        {screens.length > 1 && (
+        {!landscape && screens.length > 1 && (
           <SidePreview
             side="right"
             onClick={() => go(1)}
@@ -457,8 +526,8 @@ function ScreenViewer({
             clip (over the side screens, below the frame). The clip-path
             also keeps what they blur to the screens in this frame. */}
         <div
-          className="absolute inset-0 rounded-[clamp(24px,5vh,48px)] overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200"
-          style={{ clipPath: "inset(0 round clamp(24px, 5vh, 48px))" }}
+          className="absolute inset-0 overflow-hidden bg-neutrallight-200 dark:bg-neutraldark-200"
+          style={{ clipPath: `inset(0 round ${landscape ? "16px" : "clamp(24px, 5vh, 48px)"})` }}
         >
           <WipeLayers
             swap={swap}
@@ -489,7 +558,7 @@ function ScreenViewer({
             src={src}
             alt=""
             fill
-            sizes="420px"
+            sizes={imageSizes}
             loading="eager"
             className="invisible"
           />
@@ -596,13 +665,21 @@ function WipeLayers({
   );
 }
 
-function ScreenImage({ src, alt = "" }: { src: string; alt?: string }) {
+function ScreenImage({
+  src,
+  alt = "",
+  sizes,
+}: {
+  src: string;
+  alt?: string;
+  sizes: string;
+}) {
   return (
     <Image
       src={src}
       alt={alt}
       fill
-      sizes="420px"
+      sizes={sizes}
       loading="eager"
       className="object-cover"
     />
