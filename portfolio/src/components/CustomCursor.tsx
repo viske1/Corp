@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { playSound } from "@/lib/sound";
 
 // What the cursor shows: the usual arrow, a hand over what can be clicked,
 // or a round badge over what zooms a screen in or out.
@@ -59,6 +60,7 @@ export function CustomCursor() {
     const target = { x: 0, y: 0 };
     const pos = { x: 0, y: 0 };
     let zooming = false;
+    let shownZoom: CursorKind | null = null;
     let frame = 0;
 
     const placeBadge = () => {
@@ -109,6 +111,9 @@ export function CustomCursor() {
         pos.y = target.y;
         placeBadge();
       }
+      // A sound each time the badge shows up, or turns from + to − (or back).
+      if (nextZooming && next !== shownZoom) playSound("hover_zoom_dezoom");
+      shownZoom = nextZooming ? next : null;
       zooming = nextZooming;
       setKind(next);
       if (nextZooming) setZoom(next);
@@ -116,6 +121,7 @@ export function CustomCursor() {
     // Out of the window the system cursor takes over.
     const onLeave = () => {
       zooming = false;
+      shownZoom = null;
       seen = false;
       setKind(null);
     };
@@ -182,10 +188,16 @@ export function CustomCursor() {
         {/* Zoom badge, trailing a little behind. */}
         <div ref={badgeRef} className="absolute left-0 top-0" style={{ width: BADGE, height: BADGE }}>
           <div
-            className="relative w-full h-full rounded-full flex items-center justify-center bg-white/[0.06] backdrop-blur-[6px] shadow-[inset_0_0_10px_rgba(255,255,255,0.28)]"
-            style={appear(zooming, 0.6)}
+            className="relative w-full h-full rounded-full flex items-center justify-center backdrop-blur-[6px]"
+            style={{
+              ...appear(zooming, 0.6),
+              // Clear from the dark disc's edge, white towards the outside:
+              // a soft inner shadow around the ring.
+              backgroundImage:
+                "radial-gradient(circle closest-side, rgb(255 255 255 / 0) 68%, rgb(255 255 255 / 0.35) 100%)",
+            }}
           >
-            <div className="w-[38px] h-[38px] rounded-full bg-[#0f0f0f]/90 flex items-center justify-center text-white/30">
+            <div className="w-[38px] h-[38px] rounded-full bg-[#0f0f0f]/90 flex items-center justify-center text-[#444444]">
               <svg
                 viewBox="0 0 16 16"
                 width="16"

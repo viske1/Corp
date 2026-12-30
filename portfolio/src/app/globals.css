@@ -764,3 +764,207 @@ body {
     animation: none;
   }
 }
+
+/* biiim map demo (components/biiimMap), after the app's MapView styles. */
+
+/* Floating blocks come in with a fade, a scale up and a blur. */
+@keyframes biiimPop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    filter: blur(3px);
+  }
+}
+
+.biiim-pop {
+  animation: biiimPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tour panel: a hint of the tour's color at the top, and a border fading
+   from that color. */
+.biiim-panel {
+  --panel-surface: rgba(13, 13, 13, 0.8);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tour-color) 10%, var(--panel-surface)) 0%,
+    var(--panel-surface) 20%,
+    var(--panel-surface) 100%
+  );
+}
+
+.biiim-panel::before,
+.biiim-card-border::before,
+.biiim-pill[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.biiim-panel::before {
+  padding: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--tour-color) 0%,
+    color-mix(in srgb, var(--tour-color) 20%, transparent) 100%
+  );
+}
+
+.biiim-card-border::before {
+  padding: 1px;
+  background: linear-gradient(180deg, rgb(70, 72, 80) 0%, rgba(58, 62, 71, 0.2) 100%);
+}
+
+.biiim-pill[data-active="true"]::before {
+  padding: 1.5px;
+  background: var(--pill-border);
+}
+
+/* Steps list fades out under the panel's header. */
+.biiim-step-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+  scrollbar-width: none;
+}
+
+.biiim-hatched {
+  background-color: rgba(120, 130, 145, 0.85);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.3) 0,
+    rgba(255, 255, 255, 0.3) 1.5px,
+    transparent 1.5px,
+    transparent 4px
+  );
+}
+
+/* "En route" dashes of the pills blink one after the other. */
+@keyframes biiimDash {
+  0%,
+  100% {
+    background-color: #3a3e47;
+  }
+  40% {
+    background-color: var(--dash-color);
+  }
+}
+
+.biiim-dash {
+  animation: biiimDash 1.2s ease-in-out infinite;
+}
+
+/* Hatched load strip of the tour cards. */
+.biiim-load::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.05) 0,
+    rgba(255, 255, 255, 0.05) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+.biiim-pills,
+.biiim-cards,
+.biiim-panels {
+  scrollbar-width: none;
+}
+
+/* Step detail in a tour panel: the height grows (grid rows 0fr → 1fr) and
+   its blocks come in one after the other, leaving in reverse order. */
+.biiim-expand {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.biiim-expand-open {
+  grid-template-rows: 1fr;
+}
+
+.biiim-expand-item {
+  opacity: 0;
+  transform: scale(0.94) translateY(-4px);
+  transform-origin: top center;
+  transition:
+    opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc((2 - var(--i, 0)) * 45ms);
+}
+
+.biiim-expand-open .biiim-expand-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 60ms + 60ms);
+}
+
+.biiim-step-open {
+  background: linear-gradient(
+    180deg,
+    rgba(128, 128, 128, 0.1) 0%,
+    rgba(128, 128, 128, 0.15) 60%
+  );
+}
+
+/* Tours list of the transfer modal: its top and bottom edges fade out. */
+.biiim-list-fade {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+}
+
+/* Pencil / bin left of a changed or removed package: pops in from the side. */
+@keyframes biiimStatusMarker {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(4px) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+}
+
+.biiim-status-marker {
+  animation: biiimStatusMarker 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* A field showing the value it had before the change blinks. */
+@keyframes biiimInputPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.biiim-input-pulse {
+  animation: biiimInputPulse 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biiim-pop,
+  .biiim-dash,
+  .biiim-status-marker,
+  .biiim-input-pulse {
+    animation: none;
+  }
+
+  .biiim-expand,
+  .biiim-expand-item {
+    transition: none;
+  }
+}

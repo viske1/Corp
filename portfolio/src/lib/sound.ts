@@ -13,7 +13,8 @@ export type SoundName =
   | "swap_card_cv"
   | "hover_card_project_2"
   | "cv_entrance"
-  | "project_entrance";
+  | "project_entrance"
+  | "hover_zoom_dezoom";
 
 type SoundOptions = {
   // Gain, 1 = file level.
@@ -65,6 +66,13 @@ const SOUNDS: Record<SoundName, SoundOptions & { file: string }> = {
   return: { file: "return.ogg", volume: 0.5, throttle: 600 },
   cv_entrance: { file: "cv_entrance.mp3", volume: 0.5, throttle: 600 },
   project_entrance: { file: "project_entrance.mp3", volume: 0.5, throttle: 600 },
+  // Played when the zoom-in / zoom-out cursor shows up.
+  hover_zoom_dezoom: {
+    file: "hover_zoom_dezoom_3.mp3",
+    volume: 0.15,
+    variation: 0.03,
+    throttle: 120,
+  },
 };
 
 // A play asked for while the context is still unlocking (the very click that

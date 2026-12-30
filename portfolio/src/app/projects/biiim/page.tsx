@@ -9,6 +9,7 @@ import {
   TextChapter,
   type MechanicMedia,
 } from "@/components";
+import { BiiimMapSection } from "@/components/biiimMap/BiiimMapSection";
 import { PROJECT_CONTENT } from "@/lib/projectContent";
 
 const shot = (folder: string, n: number) =>
@@ -68,6 +69,11 @@ export default function BiiimProject() {
           background="/img/bg_app_biiim.jpg"
           format="landscape"
         />
+      </Chapters>
+
+      <BiiimMapSection />
+
+      <Chapters>
         <NeedsChapter section={section("contributions")} />
         <ScreensChapter screens={SCREENS} name="biiim Solution" format="landscape" />
       </Chapters>
